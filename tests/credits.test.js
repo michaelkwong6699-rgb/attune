@@ -99,3 +99,17 @@ test('balance and chat-history lookups use an index, not a table scan', () => {
   assert.match(plan('SELECT * FROM events WHERE room_id=? AND created_at>?', 'r', 0), /USING (COVERING )?INDEX/);
   assert.match(plan('SELECT role,text FROM cs_messages WHERE widget_id=? AND visitor=? ORDER BY id DESC LIMIT 8', 'w', 'v'), /USING (COVERING )?INDEX/);
 });
+
+test('rate limits live in the database, so a restart does not reset them', () => {
+  const k = 'test:' + Math.random();
+  for (let i = 0; i < 3; i++) assert.equal(db.rate.take(k, 60000, 3), true);
+  assert.equal(db.rate.take(k, 60000, 3), false);
+  assert.equal(db.rate.count(k, 60000), 3);
+  // a second connection to the same file (what a restarted or second process sees) gets the same count
+  const { DatabaseSync } = require('node:sqlite');
+  const other = new DatabaseSync(path.join(process.env.DATA_DIR, fs.readdirSync(process.env.DATA_DIR).find((f) => /\.(db|sqlite)$/.test(f))));
+  assert.equal(other.prepare('SELECT COUNT(*) n FROM rate_hits WHERE key=?').get(k).n, 3);
+  other.close();
+  db.rate.clear(k);
+  assert.equal(db.rate.count(k, 60000), 0);
+});

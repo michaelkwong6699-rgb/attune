@@ -218,6 +218,16 @@ function pickResolution(id) {
   if (!r) { const e = new Error('resolution_disabled'); e.code = 400; throw e; }
   return r;
 }
+// Rate limits kept in the database: they survive restarts and are shared by every process using this data folder.
+db.exec('CREATE TABLE IF NOT EXISTS rate_hits (key TEXT NOT NULL, t INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS idx_rate_hits ON rate_hits(key, t);');
+const rate = {
+  count: (key, windowMs) => get('SELECT COUNT(*) n FROM rate_hits WHERE key=? AND t>?', key, Date.now() - windowMs).n,
+  hit: (key) => { run('INSERT INTO rate_hits(key,t) VALUES(?,?)', key, Date.now()); },
+  clear: (key) => { run('DELETE FROM rate_hits WHERE key=?', key); },
+  // count and record in one step; false once `max` hits are already inside the window
+  take: (key, windowMs, max) => { if (rate.count(key, windowMs) >= max) return false; rate.hit(key); return true; },
+};
+setInterval(() => run('DELETE FROM rate_hits WHERE t<?', Date.now() - 24 * 3600000), 10 * 60000).unref();
 function balance(userId) { return (get('SELECT COALESCE(SUM(delta),0) b FROM ledger WHERE user_id=?', userId) || {}).b || 0; }
 // Append-only credit ledger. idem prevents double charges.
 function addCredits(userId, delta, reason, ref = '', idem = null) {
@@ -234,4 +244,4 @@ function spend(userId, cost, reason, ref, idem) {
   return addCredits(userId, -cost, reason, ref, idem);
 }
 
-module.exports = { db, all, get, run, now, J, setting, settingNum, balance, addCredits, spend, DATA_DIR, PRICING, CARD_DENOMS, resolutions, pickResolution };
+module.exports = { db, all, get, run, now, J, setting, settingNum, balance, addCredits, spend, rate, DATA_DIR, PRICING, CARD_DENOMS, resolutions, pickResolution };

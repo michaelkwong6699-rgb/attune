@@ -56,6 +56,8 @@ app.use('/api/admin/cards', cards.admin);
 app.use('/api', require('./routes'));
 app.use('/api/admin', require('./admin'));
 const noSniff = (res) => res.setHeader('X-Content-Type-Options', 'nosniff');
+// documents (knowledge-base sources etc.) are private: nothing links to them, so refuse them even if one is left behind
+app.use('/media/uploads', (req, res, next) => (/\.(pdf|docx|txt|md|csv)$/i.test(req.path) ? res.status(404).end() : next()));
 app.use('/media/uploads', express.static(path.join(DATA_DIR, 'uploads'), { maxAge: '7d', setHeaders: noSniff }));
 app.use('/media/audio', express.static(path.join(DATA_DIR, 'audio'), { maxAge: '1d', setHeaders: noSniff }));
 

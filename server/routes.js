@@ -4,7 +4,7 @@ const multer = require('multer');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { all, get, run, now, J, setting, settingNum, balance, addCredits, spend, DATA_DIR, resolutions, pickResolution } = require('./db');
+const { all, get, run, now, J, setting, settingNum, balance, addCredits, spend, rate, DATA_DIR, resolutions, pickResolution } = require('./db');
 const { createUser, checkPass, hashPass, hasPass, newSession, dropSession, setSession, tokHash, requireUser, userFromReq, readToken, audit } = require('./auth');
 const OA = require('./oauth');
 const ingest = require('./engine/ingest');
@@ -31,25 +31,22 @@ const wrap = (fn) => (req, res) => Promise.resolve(fn(req, res)).catch((e) => { 
 
 // ---------------- auth ----------------
 // sign-ups: human check + at most 10 new accounts per IP per hour
-const regHits = new Map();
 r.post('/auth/register', wrap(async (req, res) => {
   const { email, password, name, lang, region } = req.body || {};
   if (setting('register_open') === '0') return res.status(403).json({ error: 'register_closed' });
   if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof password !== 'string' || password.length < 8 || password.length > 200) return res.status(400).json({ error: 'invalid_input' });
-  const ip = req.ip || ''; const t = Date.now(); const hits = (regHits.get(ip) || []).filter((x) => t - x < 3600000);
-  if (hits.length >= 10) return res.status(429).json({ error: 'too_many_attempts' });
+  const regKey = 'reg:' + (req.ip || '');
+  if (rate.count(regKey, 3600000) >= 10) return res.status(429).json({ error: 'too_many_attempts' });
   if (!(await OA.humanOk(req))) return res.status(400).json({ error: 'human_check_failed' });
   if (get('SELECT id FROM users WHERE email=?', email.toLowerCase().trim())) return res.status(409).json({ error: 'email_taken' });
-  hits.push(t); regHits.set(ip, hits);
+  rate.hit(regKey);
   const id = createUser({ email, password, name: typeof name === 'string' ? name : '', lang, region, source: typeof req.body.source === 'string' ? req.body.source : 'web' });
   const token = newSession(id);
   setSession(req, res, token); res.json({ ok: true, token });
 }));
 // brute-force protection: 10 failed logins per account or 30 per IP within 15 minutes -> wait
-const loginFails = new Map();
-const failCount = (k) => { const t = Date.now(); const a = (loginFails.get(k) || []).filter((x) => t - x < 15 * 60000); loginFails.set(k, a); return a.length; };
-const addFail = (k) => { failCount(k); loginFails.get(k).push(Date.now()); };
-setInterval(() => { for (const k of loginFails.keys()) if (!failCount(k)) loginFails.delete(k); }, 10 * 60000).unref();
+const failCount = (k) => rate.count('login:' + k, 15 * 60000);
+const addFail = (k) => rate.hit('login:' + k);
 r.post('/auth/login', wrap(async (req, res) => {
   const { email, password } = req.body || {};
   const em = String(email || '').toLowerCase().trim(); const ip = 'ip:' + (req.ip || '');
@@ -60,7 +57,7 @@ r.post('/auth/login', wrap(async (req, res) => {
   if (typeof password !== 'string' || password.length > 200 || em.length > 254) { addFail(ip); return res.status(401).json({ error: 'bad_credentials' }); }
   const u = get('SELECT * FROM users WHERE email=?', em);
   if (!u || !checkPass(String(password || ''), u.pass)) { addFail('em:' + em); addFail(ip); return res.status(401).json({ error: 'bad_credentials' }); }
-  loginFails.delete('em:' + em);
+  rate.clear('login:em:' + em);
   if (u.status !== 'active') return res.status(403).json({ error: 'account_' + u.status });
   const token = newSession(u.id);
   setSession(req, res, token); res.json({ ok: true, token, role: u.role });
@@ -501,13 +498,20 @@ r.get('/kbs/:id', requireUser, (req, res) => {
 r.put('/kbs/:id', requireUser, (req, res) => { const k = own('kbs', req.params.id, req.user.id); if (!k) return res.status(404).end(); run('UPDATE kbs SET name=?, policy=? WHERE id=?', req.body.name ?? k.name, req.body.policy ?? k.policy, k.id); res.json({ ok: true }); });
 r.delete('/kbs/:id', requireUser, (req, res) => { const k = own('kbs', req.params.id, req.user.id); if (k) { for (const d of all('SELECT id FROM kb_docs WHERE kb_id=?', k.id)) kb.removeDocument(d.id); run('DELETE FROM kbs WHERE id=?', k.id); } res.json({ ok: true }); });
 r.post('/kbs/:id/docs', requireUser, U.guard(upload.single('file')), wrap(async (req, res) => {
+  // whatever happens below (not your KB, bad file, parse error), the uploaded original is removed when the request ends
+  if (req.file) res.on('close', () => fs.rmSync(req.file.path, { force: true }));
   const k = own('kbs', req.params.id, req.user.id); if (!k) return res.status(404).end();
   let title = req.body.title || '', text = req.body.text || '', source = 'text';
   if (req.file) {
-    const p = req.file.path; title ||= req.file.originalname; source = 'file';
-    if (/\.pdf$/i.test(req.file.originalname)) text = await pdfText(fs.readFileSync(p));
-    else text = fs.readFileSync(p, 'utf8');
-    fs.unlinkSync(p);
+    const p = req.file.path, name = req.file.originalname; title ||= name; source = 'file';
+    // the original is only needed long enough to pull the text out; it must never stay in the public uploads folder
+    try {
+      if (/\.pdf$/i.test(name)) text = await pdfText(fs.readFileSync(p));
+      else if (/\.docx$/i.test(name)) text = (await require('mammoth').extractRawText({ path: p })).value;
+      else if (/\.(txt|md|csv)$/i.test(name)) text = fs.readFileSync(p, 'utf8');
+      else return res.status(400).json({ error: 'file_type' });
+    } catch { return res.status(400).json({ error: 'unreadable_document' }); } // damaged / encrypted file: the user's problem, not a server error
+    finally { fs.rmSync(p, { force: true }); }
   } else if (req.body.url) {
     source = req.body.url;
     const html = await fetchPublic(String(req.body.url));
@@ -675,7 +679,6 @@ r.get('/public/widgets/:id', (req, res) => {
   const idle = all("SELECT file FROM clips WHERE character_id=? AND tag='idle' AND status='ready' AND file<>''", c.id || 0).map((x) => '/media/uploads/' + x.file);
   res.json({ id: w.id, name: w.name, character: c.name, lang: c.lang, image: img ? '/media/uploads/' + img.file : '', idle });
 });
-const csRate = new Map();
 r.post('/public/widgets/:id/message', wrap(async (req, res) => {
   const w = get('SELECT * FROM widgets WHERE id=?', req.params.id); if (!w) return res.status(404).end();
   const domains = String(w.domains || '').split(/[\s,]+/).filter(Boolean);
@@ -685,9 +688,12 @@ r.post('/public/widgets/:id/message', wrap(async (req, res) => {
   const hostOk = (d) => { d = d.toLowerCase().replace(/^https?:\/\//, '').replace(/[/:].*$/, '').replace(/^\*\./, ''); return !!d && (oh === d || oh.endsWith('.' + d)); };
   if (domains.length && origin && !domains.some(hostOk) && oh !== String(req.headers.host || '').split(':')[0].toLowerCase()) return res.status(403).json({ error: 'domain_not_allowed' });
   const visitor = String(req.body.visitor || 'v').slice(0, 40);
-  const key = w.id + ':' + visitor; const t = now();
-  const hits = (csRate.get(key) || []).filter((x) => t - x < 60000); if (hits.length >= 12) return res.status(429).json({ error: 'slow_down' });
-  hits.push(t); csRate.set(key, hits);
+  // per visitor, per IP and per widget: a fresh visitor id alone no longer resets the limit, and one widget can only
+  // burn its owner's credits so fast (CS_PER_IP_MIN / CS_PER_WIDGET_MIN to tune)
+  const ipKey = 'cs:ip:' + w.id + ':' + (req.ip || ''), wKey = 'cs:w:' + w.id, vKey = 'cs:v:' + w.id + ':' + visitor;
+  if (rate.count(vKey, 60000) >= 12 || rate.count(ipKey, 60000) >= (Number(process.env.CS_PER_IP_MIN) || 20)
+    || rate.count(wKey, 60000) >= (Number(process.env.CS_PER_WIDGET_MIN) || 120)) return res.status(429).json({ error: 'slow_down' });
+  rate.hit(vKey); rate.hit(ipKey); rate.hit(wKey);
   const cost = settingNum('credits_per_cs_message');
   const text = nlu.understand(String(req.body.text || '').slice(0, 500)).corrected;
   if (!text) return res.status(400).end();

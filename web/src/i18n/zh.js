@@ -8,7 +8,7 @@ export default {
   'err.generic': '操作失败，请稍后再试', 'err.invalid_input': '请检查填写内容（密码至少 8 位）', 'err.email_taken': '该邮箱已注册', 'err.bad_credentials': '邮箱或密码不正确',
   'err.account_frozen': '账号已被冻结，请联系客服', 'err.account_banned': '账号已被停用', 'err.insufficient_credits': '积分不足，请先充值', 'err.not_live': '直播间未开播',
   'err.character_required': '请先选择数字人', 'err.file_required': '请选择文件', 'err.no_video_upstream': 'AI 生成动作服务尚未开通，请先上传视频', 'err.public_url_required': '平台尚未配置公网地址，暂时无法 AI 生成',
-  'err.images_required': '请先上传形象参考图', 'err.empty_document': '没有读取到文字内容', 'err.bad_tx_hash': '交易哈希格式不对，请从钱包或区块浏览器复制完整的交易哈希（64 位）', 'err.tx_used': '这笔交易已经提交过，请勿重复提交', 'err.invalid_order': '订单信息有误', 'err.login_required': '请先登录', 'err.unauthorized': '请重新登录',
+  'err.images_required': '请先上传形象参考图', 'err.empty_document': '没有读取到文字内容', 'err.unreadable_document': '文件无法读取（可能已损坏或加密），请换一个文件', 'err.file_type': '不支持这种文件类型', 'err.bad_tx_hash': '交易哈希格式不对，请从钱包或区块浏览器复制完整的交易哈希（64 位）', 'err.tx_used': '这笔交易已经提交过，请勿重复提交', 'err.invalid_order': '订单信息有误', 'err.login_required': '请先登录', 'err.unauthorized': '请重新登录',
   'err.domain_not_allowed': '当前网站未被授权使用该客服', 'err.slow_down': '发送太快了，请稍等', 'err.service_unavailable': '客服暂时不可用', 'err.invalid': '无效操作',
   // auth
   'auth.hero': '让数字人替你直播、讲解和接待客户', 'auth.f1': '多图参考，形象稳定一致', 'auth.f2': '喂养知识库，回答有据可查', 'auth.f3': '10 种语言，弹幕错别字也能看懂',
@@ -46,7 +46,7 @@ export default {
   'kb.policyT': '回答方式', 'kb.policy.strict': '严格', 'kb.policy.kb_first': '资料优先', 'kb.policy.free': '自由',
   'kb.policyD.strict': '只回答资料里有的内容，没有就坦白说不知道。适合客服、医疗健康等。', 'kb.policyD.kb_first': '优先用资料；资料没有时用常识补充，并说明是一般常识。', 'kb.policyD.free': '不限资料，适合常识科普和陪聊。',
   'kb.addDoc': '添加资料', 'kb.mode.text': '粘贴文字', 'kb.mode.file': '上传文件', 'kb.mode.url': '网页链接', 'kb.docTitle': '标题', 'kb.docTitlePh': '例如：产品手册第 3 章', 'kb.content': '内容',
-  'kb.contentPh': '粘贴文字，段落之间空一行效果更好', 'kb.file': '文件', 'kb.fileHint': '支持 TXT、Markdown、PDF（文字版）', 'kb.url': '网址', 'kb.addBtn': '添加到知识库', 'kb.added': '已添加，切分为 {n} 段',
+  'kb.contentPh': '粘贴文字，段落之间空一行效果更好', 'kb.file': '文件', 'kb.fileHint': '支持 TXT、Markdown、Word（DOCX）、PDF（文字版）', 'kb.url': '网址', 'kb.addBtn': '添加到知识库', 'kb.added': '已添加，切分为 {n} 段',
   'kb.test': '测试检索', 'kb.testPh': '输入观众可能会问的问题', 'kb.search': '检索', 'kb.noHit': '没有找到相关内容', 'kb.testHint': '匹配度 35% 以上的内容才会被用来回答。', 'kb.docs': '资料',
   'kb.chars': '字', 'kb.noDocs': '还没有资料', 'kb.gaps': '待补充的问题', 'kb.gapsHint': '观众问过但资料里没有答案的问题，补充后下次就能答。', 'kb.noGaps': '暂无',
   // rooms

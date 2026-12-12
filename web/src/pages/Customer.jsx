@@ -294,7 +294,7 @@ export function KnowledgeEdit() {
         <div className="seg">{['text', 'file', 'url'].map((m) => <button key={m} className={mode === m ? 'on' : ''} onClick={() => setMode(m)}>{t('kb.mode.' + m)}</button>)}</div>
         <Field label={t('kb.docTitle')}><input className="input" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder={t('kb.docTitlePh')} /></Field>
         {mode === 'text' && <Field label={t('kb.content')}><textarea className="input" rows={8} value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} placeholder={t('kb.contentPh')} /></Field>}
-        {mode === 'file' && <Field label={t('kb.file')} hint={t('kb.fileHint')}><input type="file" accept=".txt,.md,.pdf,.csv" onChange={(e) => setFile(e.target.files[0])} /></Field>}
+        {mode === 'file' && <Field label={t('kb.file')} hint={t('kb.fileHint')}><input type="file" accept=".txt,.md,.pdf,.docx,.csv" onChange={(e) => setFile(e.target.files[0])} /></Field>}
         {mode === 'url' && <Field label={t('kb.url')}><input className="input" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} placeholder="https://" /></Field>}
         <div><button className="btn primary" disabled={busy || (mode === 'text' ? !f.text : mode === 'file' ? !file : !f.url)} onClick={add}>{busy ? t('common.working') : t('kb.addBtn')}</button></div>
       </div>

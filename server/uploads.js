@@ -30,7 +30,9 @@ const postcheck = (existing = () => 0) => (req, res, next) => {
   if (total > limitBytes()) { drop(req); return tooLarge(res); }
   next();
 };
+// when the request ends in an error (not your item, wrong type, no credits, ...) nothing will ever use its uploads: delete them
+const dropOnError = (req, res, next) => { res.on('finish', () => { if (res.statusCode >= 400) drop(req); }); next(); };
 // both checks around a multer middleware
-const guard = (multerMw, existing) => [precheck, multerMw, postcheck(existing)];
+const guard = (multerMw, existing) => [precheck, multerMw, dropOnError, postcheck(existing)];
 
 module.exports = { MAX_REFS, REF_EXT, isVideo, isImage, limitMB, limitBytes, sizeOf, filesOf, drop, tooLarge, precheck, postcheck, guard };
