@@ -8,7 +8,7 @@ export default {
   'err.generic': '操作失败，请稍后再试', 'err.invalid_input': '请检查填写内容（密码至少 8 位）', 'err.email_taken': '该邮箱已注册', 'err.bad_credentials': '邮箱或密码不正确',
   'err.account_frozen': '账号已被冻结，请联系客服', 'err.account_banned': '账号已被停用', 'err.insufficient_credits': '积分不足，请先充值', 'err.not_live': '直播间未开播',
   'err.character_required': '请先选择数字人', 'err.file_required': '请选择文件', 'err.no_video_upstream': 'AI 生成动作服务尚未开通，请先上传视频', 'err.public_url_required': '平台尚未配置公网地址，暂时无法 AI 生成',
-  'err.images_required': '请先上传形象参考图', 'err.empty_document': '没有读取到文字内容', 'err.invalid_order': '订单信息有误', 'err.login_required': '请先登录', 'err.unauthorized': '请重新登录',
+  'err.images_required': '请先上传形象参考图', 'err.empty_document': '没有读取到文字内容', 'err.bad_tx_hash': '交易哈希格式不对，请从钱包或区块浏览器复制完整的交易哈希（64 位）', 'err.tx_used': '这笔交易已经提交过，请勿重复提交', 'err.invalid_order': '订单信息有误', 'err.login_required': '请先登录', 'err.unauthorized': '请重新登录',
   'err.domain_not_allowed': '当前网站未被授权使用该客服', 'err.slow_down': '发送太快了，请稍等', 'err.service_unavailable': '客服暂时不可用', 'err.invalid': '无效操作',
   // auth
   'auth.hero': '让数字人替你直播、讲解和接待客户', 'auth.f1': '多图参考，形象稳定一致', 'auth.f2': '喂养知识库，回答有据可查', 'auth.f3': '10 种语言，弹幕错别字也能看懂',

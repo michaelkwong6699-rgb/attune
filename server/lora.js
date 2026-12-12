@@ -9,7 +9,7 @@ const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { db, all, get, run, now, J, setting, settingNum, balance, addCredits, DATA_DIR } = require('./db');
+const { db, all, get, run, now, J, setting, settingNum, balance, addCredits, spend, DATA_DIR } = require('./db');
 const { requireUser, requireAdmin, audit, decrypt } = require('./auth');
 const U = require('./uploads');
 
@@ -184,11 +184,15 @@ r.post('/run', U.guard(upload.array('images', 3)), wrap(async (req, res) => {
     const x = run('INSERT INTO jobs(user_id,kind,title,params,status,cost,created_at) VALUES(?,?,?,?,?,?,?)', req.user.id, kind, title.slice(0, 120),
       JSON.stringify({ skill_id: row.id, skill: d.name, text, options: opts, prompt, inputs: files.map((f) => f.filename), seconds: seconds || undefined, cost_usd: costPriced(d.endpoint, !!ul) ? Math.round(costUsd(d.endpoint, seconds) * 10000) / 10000 : undefined }), 'queued', cost, now());
     const id = Number(x.lastInsertRowid);
+    // pay first (atomic), then call fal.ai; a failed submit is refunded
+    try { spend(req.user.id, cost, 'lora_skill', 'job:' + id, 'job:' + id); } catch (e) { run('DELETE FROM jobs WHERE id=?', id); throw e; }
     try {
       const sub = await falSubmit(u, d.endpoint, buildInput(d, { prompt, seconds, images: files.map((f) => pub() + '/media/uploads/' + f.filename) }), req.user.id);
       run("UPDATE jobs SET status='running', upstream=? WHERE id=?", JSON.stringify({ ...sub, endpoint: d.endpoint }), id);
-      if (cost) addCredits(req.user.id, -cost, 'lora_skill', 'job:' + id, 'job:' + id);
-    } catch (e) { run("UPDATE jobs SET status='failed', error=?, finished_at=? WHERE id=?", String(e.message).slice(0, 300), now(), id); }
+    } catch (e) {
+      run("UPDATE jobs SET status='failed', error=?, finished_at=? WHERE id=?", String(e.message).slice(0, 300), now(), id);
+      if (cost) addCredits(req.user.id, cost, 'refund', 'job:' + id, 'refund:job:' + id);
+    }
     const j = get('SELECT * FROM jobs WHERE id=?', id);
     res.json({ ...j, params: J(j.params, {}), upstream: undefined });
   } catch (e) { drop(); throw e; }

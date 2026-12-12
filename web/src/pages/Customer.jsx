@@ -646,7 +646,7 @@ export function Billing() {
           <div className="notice gold"><div><b>{t('billing.payExactly', { a: order.amount, c: order.chain })}</b><div className="small">{t('billing.toAddress')}</div></div></div>
           <div className="row"><input className="input grow mono" readOnly value={order.address} /><button className="btn" onClick={() => copy(order.address, t)}>{t('common.copy')}</button></div>
           <Field label={t('billing.txHash')} hint={t('billing.txHint')}><input className="input mono" value={tx} onChange={(e) => setTx(e.target.value)} /></Field>
-          <div className="row"><button className="btn primary" disabled={!tx} onClick={async () => { await put('/orders/' + order.id, { tx_hash: tx }); toast(t('billing.submitted')); setOrder(null); setTx(''); reload(); }}>{t('billing.submitTx')}</button><button className="btn ghost" onClick={() => setOrder(null)}>{t('common.back')}</button></div>
+          <div className="row"><button className="btn primary" disabled={!tx} onClick={async () => { try { await put('/orders/' + order.id, { tx_hash: tx }); toast(t('billing.submitted')); setOrder(null); setTx(''); reload(); } catch (e) { onErr(e); } }}>{t('billing.submitTx')}</button><button className="btn ghost" onClick={() => setOrder(null)}>{t('common.back')}</button></div>
         </>}
       </div>
       <div className="card"><div className="card-head"><h2>{t('billing.orders')}</h2></div>

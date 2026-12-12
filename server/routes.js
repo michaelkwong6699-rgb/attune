@@ -4,7 +4,7 @@ const multer = require('multer');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { all, get, run, now, J, setting, settingNum, balance, addCredits, DATA_DIR, resolutions, pickResolution } = require('./db');
+const { all, get, run, now, J, setting, settingNum, balance, addCredits, spend, DATA_DIR, resolutions, pickResolution } = require('./db');
 const { createUser, checkPass, hashPass, hasPass, newSession, dropSession, setSession, tokHash, requireUser, userFromReq, readToken, audit } = require('./auth');
 const OA = require('./oauth');
 const ingest = require('./engine/ingest');
@@ -175,11 +175,23 @@ r.post('/characters/:id/clips/generate', requireUser, wrap(async (req, res) => {
   const unit = settingNum('credits_per_action_clip');
   if (unit && balance(req.user.id) < unit * n) return res.status(402).json({ error: 'insufficient_credits' });
   const prompt = `${req.body.prompt}. Keep the exact same person, face, hairstyle and outfit as the reference images. Start and end in the same neutral pose as the first reference image. Fixed camera, portrait 9:16.`;
+  let made = 0;
   for (let i = 0; i < n; i++) {
-    const job = await up.videoSubmit({ prompt, image_url: base.replace(/\/$/, '') + '/media/uploads/' + still.file, image_urls: imgs }, req.user.id);
-    const cx = run('INSERT INTO clips(character_id,tag,prompt,file,status,job,weight,name,keywords,sort,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)', c.id, cleanTag(req.body.tag), req.body.prompt, '', 'generating', JSON.stringify(job), 1,
+    // reserve the clip and pay for it before calling the upstream (status 'submitting' keeps the poller away)
+    const cx = run('INSERT INTO clips(character_id,tag,prompt,file,status,job,weight,name,keywords,sort,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)', c.id, cleanTag(req.body.tag), req.body.prompt, '', 'submitting', '{}', 1,
       String(req.body.name || req.body.tag || '').slice(0, 40), String(req.body.keywords || '').slice(0, 200), nextSort(c.id), now());
-    if (unit) addCredits(req.user.id, -unit, 'action_clip', 'clip:' + cx.lastInsertRowid, 'clip:' + cx.lastInsertRowid);
+    const cid = Number(cx.lastInsertRowid);
+    try { spend(req.user.id, unit, 'action_clip', 'clip:' + cid, 'clip:' + cid); }
+    catch (e) { run('DELETE FROM clips WHERE id=?', cid); if (made) break; throw e; }
+    try {
+      const job = await up.videoSubmit({ prompt, image_url: base.replace(/\/$/, '') + '/media/uploads/' + still.file, image_urls: imgs }, req.user.id);
+      run("UPDATE clips SET status='generating', job=? WHERE id=?", JSON.stringify(job), cid); made++;
+    } catch (e) {
+      run('DELETE FROM clips WHERE id=?', cid);
+      if (unit) addCredits(req.user.id, unit, 'refund', 'clip:' + cid, 'refund:clip:' + cid);
+      if (!made) throw e;
+      break;
+    }
   }
   res.json(charOut(c));
 }));
@@ -265,11 +277,16 @@ async function startJob(userId, kind, title, params, vars, cost) {
   if (cost && balance(userId) < cost) { const e = new Error('insufficient_credits'); e.code = 402; throw e; }
   const x = run('INSERT INTO jobs(user_id,kind,title,params,status,cost,created_at) VALUES(?,?,?,?,?,?,?)', userId, kind, title.slice(0, 120), JSON.stringify(params), 'queued', cost, now());
   const id = Number(x.lastInsertRowid);
+  // pay first (atomic), then call the upstream; a failed submit is refunded
+  try { spend(userId, cost, kind === 'talking' ? 'talking_video' : 'video_job', 'job:' + id, 'job:' + id); }
+  catch (e) { run('DELETE FROM jobs WHERE id=?', id); throw e; }
   try {
     const up_ = await up.templateSubmit(kind === 'talking' ? 'talking' : 'video', vars, userId);
     run("UPDATE jobs SET status='running', upstream=? WHERE id=?", JSON.stringify(up_), id);
-    if (cost) addCredits(userId, -cost, kind === 'talking' ? 'talking_video' : 'video_job', 'job:' + id, 'job:' + id);
-  } catch (e) { run("UPDATE jobs SET status='failed', error=?, finished_at=? WHERE id=?", String(e.message).slice(0, 300), now(), id); }
+  } catch (e) {
+    run("UPDATE jobs SET status='failed', error=?, finished_at=? WHERE id=?", String(e.message).slice(0, 300), now(), id);
+    if (cost) addCredits(userId, cost, 'refund', 'job:' + id, 'refund:job:' + id);
+  }
   return id;
 }
 // ---------------- pose references: 人偶线稿 (mannequin sketch) & 立体白模 (clay render) ----------------
@@ -332,7 +349,8 @@ r.post('/poses', requireUser, U.guard(upload.single('source')), wrap(async (req,
   const dataUrl = 'data:' + f.mimetype + ';base64,' + fs.readFileSync(f.path).toString('base64');
   const imageUrl = pub() ? pub() + '/media/uploads/' + f.filename : dataUrl;
   for (const k of kinds) {
-    if (jobs[k].cost) addCredits(req.user.id, -jobs[k].cost, 'pose', `pose:${pose.id}:${k}`, `pose:${pose.id}:${k}`);
+    try { spend(req.user.id, jobs[k].cost, 'pose', `pose:${pose.id}:${k}`, `pose:${pose.id}:${k}`); }
+    catch (e) { const j = J(get('SELECT jobs FROM poses WHERE id=?', pose.id).jobs, {}); j[k] = { ...j[k], status: 'failed', error: 'insufficient_credits', cost: 0 }; run('UPDATE poses SET jobs=? WHERE id=?', JSON.stringify(j), pose.id); continue; }
     try {
       const r0 = await up.imageSubmit({ prompt: POSE_PROMPTS[k], image_url: imageUrl, image_data_url: dataUrl, size: '2048x2048' }, req.user.id);
       if (r0.status === 'ready') await finishKind(pose, k, r0);
@@ -622,9 +640,19 @@ r.post('/orders', requireUser, (req, res) => {
   const x = run('INSERT INTO orders(user_id,amount,credits,chain,address,created_at) VALUES(?,?,?,?,?,?)', req.user.id, amount, Math.floor(amount * settingNum('credits_per_usd')), chain, wallets[chain], now());
   res.json(get('SELECT * FROM orders WHERE id=?', Number(x.lastInsertRowid)));
 });
+// Transaction ids are 64 hex chars on every chain we take (TRON / BTC without 0x, EVM with 0x). Returns '' if malformed.
+function normTxHash(chain, v) {
+  const h = String(v || '').trim().toLowerCase().replace(/^0x/, '');
+  if (!/^[0-9a-f]{64}$/.test(h)) return '';
+  return /BEP20|ERC20|ETH|BNB/i.test(String(chain)) ? '0x' + h : h;
+}
 r.put('/orders/:id', requireUser, (req, res) => {
   const o = own('orders', req.params.id, req.user.id); if (!o || o.status !== 'pending') return res.status(400).end();
-  run("UPDATE orders SET tx_hash=?, status='submitted' WHERE id=?", String(req.body.tx_hash || '').trim().slice(0, 120), o.id);
+  const tx = normTxHash(o.chain, req.body.tx_hash);
+  if (!tx) return res.status(400).json({ error: 'bad_tx_hash' });
+  // one on-chain payment can only back one order (compare without 0x and case, the way explorers do)
+  if (get("SELECT id FROM orders WHERE id<>? AND tx_hash<>'' AND lower(replace(tx_hash,'0x',''))=?", o.id, tx.replace(/^0x/, ''))) return res.status(409).json({ error: 'tx_used' });
+  run("UPDATE orders SET tx_hash=?, status='submitted' WHERE id=? AND status='pending'", tx, o.id);
   res.json({ ok: true });
 });
 
@@ -661,9 +689,12 @@ r.post('/public/widgets/:id/message', wrap(async (req, res) => {
   const hits = (csRate.get(key) || []).filter((x) => t - x < 60000); if (hits.length >= 12) return res.status(429).json({ error: 'slow_down' });
   hits.push(t); csRate.set(key, hits);
   const cost = settingNum('credits_per_cs_message');
-  if (cost && balance(w.user_id) < cost) return res.status(402).json({ error: 'service_unavailable' });
   const text = nlu.understand(String(req.body.text || '').slice(0, 500)).corrected;
   if (!text) return res.status(400).end();
+  // the site owner pays per answer: charge before calling the model, refund if it fails
+  const idem = `cs:${w.id}:${crypto.randomBytes(6).toString('hex')}`;
+  try { spend(w.user_id, cost, 'cs_message', w.id, idem); } catch { return res.status(402).json({ error: 'service_unavailable' }); }
+  try {
   const ch = get('SELECT * FROM characters WHERE id=?', w.character_id);
   const history = all('SELECT role,text FROM cs_messages WHERE widget_id=? AND visitor=? ORDER BY id DESC LIMIT 8', w.id, visitor).reverse().map((m) => ({ role: m.role === 'visitor' ? 'user' : 'assistant', content: m.text }));
   run('INSERT INTO cs_messages(widget_id,visitor,role,text,created_at) VALUES(?,?,?,?,?)', w.id, visitor, 'visitor', text, now());
@@ -678,8 +709,9 @@ r.post('/public/widgets/:id/message', wrap(async (req, res) => {
   }
   const reply = out.map((s) => s.text).join(' ');
   run('INSERT INTO cs_messages(widget_id,visitor,role,text,created_at) VALUES(?,?,?,?,?)', w.id, visitor, 'bot', reply, now());
-  if (cost) addCredits(w.user_id, -cost, 'cs_message', w.id);
   res.json({ sentences: out, lang });
+  } catch (e) { if (cost) addCredits(w.user_id, cost, 'refund', w.id, 'refund:' + idem); throw e; }
 }));
 
 module.exports = r;
+module.exports.normTxHash = normTxHash;

@@ -19,7 +19,7 @@ npm start                   # 默认端口 3000
 
 | 账号 | 说明 |
 | --- | --- |
-| `admin@example.com` / `admin123456` | 首次启动自动创建的管理员。**上线前请在 用户与 CRM → 重置密码 里修改**，或用环境变量指定 |
+| `admin@example.com` / 随机密码 | 首次启动自动创建的管理员，密码打印在启动日志里，并保存在 `data/admin-login.txt`（仅本机账户可读）。登录后请修改密码并删除该文件；也可用环境变量 `ADMIN_EMAIL` / `ADMIN_PASSWORD`（至少 8 位）指定 |
 | 自己注册 | 普通客户账号，注册赠送体验积分（后台可改） |
 
 修改前端后需要重新编译：`npm install` → `npm run build`。

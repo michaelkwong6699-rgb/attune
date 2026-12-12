@@ -108,8 +108,18 @@ app.use((err, req, res, next) => {
 });
 
 const server = http.createServer(app);
-const wss = new WebSocketServer({ server, path: '/ws' });
+// small frames only (chat lines / control messages); the ws default of 100 MB lets one socket exhaust memory
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
+const WS_MAX = Number(process.env.WS_MAX_CONNECTIONS) || 5000;
+const WS_MAX_PER_IP = Number(process.env.WS_MAX_PER_IP) || 30;
+const wsPerIp = new Map();
+const wsIp = (req) => { try { return require('proxy-addr')(req, app.get('trust proxy fn')); } catch { return req.socket.remoteAddress || ''; } };
 wss.on('connection', (ws, req) => {
+  const ip = wsIp(req);
+  if (wss.clients.size > WS_MAX || (wsPerIp.get(ip) || 0) >= WS_MAX_PER_IP) return ws.close(1013, 'busy');
+  wsPerIp.set(ip, (wsPerIp.get(ip) || 0) + 1);
+  ws.alive = true; ws.on('pong', () => { ws.alive = true; });
+  ws.on('close', () => { const n = (wsPerIp.get(ip) || 1) - 1; n > 0 ? wsPerIp.set(ip, n) : wsPerIp.delete(ip); });
   const q = new URL(req.url, 'http://x').searchParams;
   const room = getRoom(q.get('room') || '');
   if (!room) return ws.close(4004, 'room_not_found');
@@ -138,7 +148,8 @@ wss.on('connection', (ws, req) => {
   });
   ws.on('close', () => room.clients.delete(client));
 });
-setInterval(() => wss.clients.forEach((w) => { try { w.ping(); } catch {} }), 30000).unref();
+// heartbeat: a socket that missed the last pong is gone (phone went to sleep, network dropped); free its slot
+setInterval(() => wss.clients.forEach((w) => { if (w.alive === false) return w.terminate(); w.alive = false; try { w.ping(); } catch {} }), 30000).unref();
 
 const PORT = Number(process.env.PORT) || 3000;
 server.listen(PORT, () => console.log(`知音 Attune running at http://localhost:${PORT}`));

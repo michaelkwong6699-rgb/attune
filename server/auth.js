@@ -102,9 +102,17 @@ function audit(req, action, target, detail) {
 // Seed first admin
 if (!get("SELECT id FROM users WHERE role='admin'")) {
   const email = process.env.ADMIN_EMAIL || 'admin@example.com';
-  const pw = process.env.ADMIN_PASSWORD || 'admin123456';
+  // no fixed default password: a random one is generated and saved (owner-readable only) unless ADMIN_PASSWORD is set
+  const given = process.env.ADMIN_PASSWORD;
+  if (given && given.length < 8) throw new Error('ADMIN_PASSWORD must be at least 8 characters');
+  const pw = given || crypto.randomBytes(9).toString('base64url');
   createUser({ email, password: pw, name: 'Admin', role: 'admin' });
-  console.log(`[setup] Admin account created: ${email} / ${pw}  (change it after first login)`);
+  if (given) console.log(`[setup] Admin account created: ${email} (password from ADMIN_PASSWORD)`);
+  else {
+    const f = path.join(DATA_DIR, 'admin-login.txt');
+    fs.writeFileSync(f, `Admin: ${email}\nPassword: ${pw}\n\nChange it after the first login (账号设置 → 修改密码), then delete this file.\n`, { mode: 0o600 });
+    console.log(`[setup] Admin account created: ${email} / ${pw}  (also saved in ${f}; change it after first login)`);
+  }
 }
 
 // keep the sessions table small

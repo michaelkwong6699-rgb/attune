@@ -172,6 +172,34 @@ CREATE TABLE IF NOT EXISTS assets (id INTEGER PRIMARY KEY AUTOINCREMENT, scope T
 CREATE INDEX IF NOT EXISTS assets_user ON assets(user_id, kind);
 CREATE TABLE IF NOT EXISTS asset_unlocks (user_id INTEGER, asset_id INTEGER, cost REAL DEFAULT 0, created_at INTEGER, PRIMARY KEY (user_id, asset_id));
 `);
+// indexes for the per-user / per-room lookups every page makes (balance, history, room stats); without them
+// each request scans the whole table once users and ledger rows pile up. CREATE INDEX IF NOT EXISTS is a no-op after the first start.
+db.exec(`
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_ledger_user ON ledger(user_id, id);
+CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id, id);
+CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+CREATE INDEX IF NOT EXISTS idx_orders_tx ON orders(tx_hash);
+CREATE INDEX IF NOT EXISTS idx_jobs_user ON jobs(user_id, id);
+CREATE INDEX IF NOT EXISTS idx_characters_user ON characters(user_id);
+CREATE INDEX IF NOT EXISTS idx_ref_images_char ON ref_images(character_id);
+CREATE INDEX IF NOT EXISTS idx_clips_char ON clips(character_id);
+CREATE INDEX IF NOT EXISTS idx_rooms_user ON rooms(user_id);
+CREATE INDEX IF NOT EXISTS idx_kbs_user ON kbs(user_id);
+CREATE INDEX IF NOT EXISTS idx_kb_docs_kb ON kb_docs(kb_id);
+CREATE INDEX IF NOT EXISTS idx_kb_chunks_kb ON kb_chunks(kb_id, doc_id);
+CREATE INDEX IF NOT EXISTS idx_kb_gaps_kb ON kb_gaps(kb_id);
+CREATE INDEX IF NOT EXISTS idx_events_room ON events(room_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_utterances_room ON utterances(room_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_cs_messages_widget ON cs_messages(widget_id, visitor, id);
+CREATE INDEX IF NOT EXISTS idx_upstream_calls_time ON upstream_calls(created_at);
+CREATE INDEX IF NOT EXISTS idx_upstream_calls_up ON upstream_calls(upstream_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_songs_user ON songs(user_id);
+CREATE INDEX IF NOT EXISTS idx_poses_user ON poses(user_id);
+CREATE INDEX IF NOT EXISTS idx_dr_refs_project ON dr_refs(project_id);
+CREATE INDEX IF NOT EXISTS idx_asset_unlocks_asset ON asset_unlocks(asset_id);
+CREATE INDEX IF NOT EXISTS idx_audit_time ON audit(created_at);
+`);
 // secret for signed, short-lived links that let upstream models fetch library originals (users only ever see watermarked previews)
 if (!get("SELECT value FROM settings WHERE key='lib_secret'")) run("INSERT INTO settings(key,value) VALUES('lib_secret',?)", require('crypto').randomBytes(24).toString('hex'));
 
@@ -196,5 +224,14 @@ function addCredits(userId, delta, reason, ref = '', idem = null) {
   try { run('INSERT INTO ledger(user_id,delta,reason,ref,idem,created_at) VALUES(?,?,?,?,?,?)', userId, Math.round(delta), reason, String(ref), idem, now()); return true; }
   catch (e) { if (String(e.message).includes('UNIQUE')) return false; throw e; }
 }
+// Charge credits only if the balance covers it. Check and write happen in one synchronous step (node:sqlite is
+// synchronous and Node runs one request at a time between awaits), so parallel requests cannot both spend the same credits.
+// Call it BEFORE any await (upstream call); refund with addCredits(user, cost, 'refund', ref, 'refund:' + idem) if the work fails.
+function spend(userId, cost, reason, ref, idem) {
+  cost = Math.round(Number(cost) || 0);
+  if (cost <= 0) return true;
+  if (balance(userId) < cost) { const e = new Error('insufficient_credits'); e.code = 402; throw e; }
+  return addCredits(userId, -cost, reason, ref, idem);
+}
 
-module.exports = { db, all, get, run, now, J, setting, settingNum, balance, addCredits, DATA_DIR, PRICING, CARD_DENOMS, resolutions, pickResolution };
+module.exports = { db, all, get, run, now, J, setting, settingNum, balance, addCredits, spend, DATA_DIR, PRICING, CARD_DENOMS, resolutions, pickResolution };
