@@ -16,6 +16,16 @@ app.use((req, res, next) => {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), geolocation=(), payment=()');
   if (!/^\/(cs|live|stage)\//.test(req.path)) res.setHeader('X-Frame-Options', 'SAMEORIGIN'); // no clickjacking; the viewer / widget / output pages stay embeddable
+  // Content-Security-Policy: scripts only from this site (+ Cloudflare Turnstile), so an injected <script> or
+  // on* attribute cannot run. Images / media stay open (results come from the AI providers' URLs).
+  // CSP_REPORT_ONLY=1 switches it to report-only if something in production turns out to need more.
+  const embeddable = /^\/(cs|live|stage)\//.test(req.path);
+  const host = String(req.headers.host || '').replace(/[^\w.:\-\[\]]/g, '');
+  const csp = ["default-src 'self'", "script-src 'self' https://challenges.cloudflare.com", "frame-src https://challenges.cloudflare.com",
+    "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https:", "media-src 'self' data: blob: https:", "font-src 'self' data:",
+    `connect-src 'self'${host ? ` ws://${host} wss://${host}` : ''}`, "worker-src 'self' blob:", "manifest-src 'self'", "object-src 'none'", "base-uri 'self'",
+    "form-action 'self'", embeddable ? "frame-ancestors *" : "frame-ancestors 'self'"].join('; ');
+  res.setHeader(process.env.CSP_REPORT_ONLY === '1' ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', csp);
   if (req.secure) res.setHeader('Strict-Transport-Security', 'max-age=15552000');
   next();
 });

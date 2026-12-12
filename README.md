@@ -34,6 +34,9 @@ npm start                   # 默认端口 3000
 | `JOB_POLL_MS` | 视频 / 口播任务的查询间隔（毫秒），默认 15000 |
 | `REFPACK_DIR` | 内置素材包位置，默认代码包里的 `refpack/`。换了素材包版本，重启时自动更新数据库（后台设置的显示 / 隐藏保留） |
 | `TRUST_PROXY` | 信任哪些反向代理传来的真实 IP，默认 `loopback, linklocal, uniquelocal`（本机的 Caddy / cloudflared）。不要设成 `true`，否则任何人都能伪造 IP 绕过登录限速 |
+| `WS_MAX_PER_IP` / `WS_MAX_CONNECTIONS` | 直播 WebSocket 每个 IP 最多连接数（默认 30）/ 全站最多连接数（默认 5000）。同一网吧、公司出口 IP 的观众很多时可调大 |
+| `CS_PER_IP_MIN` / `CS_PER_WIDGET_MIN` | 网站客服挂件每个 IP 每分钟最多消息数（默认 20）/ 每个挂件每分钟最多消息数（默认 120），防止有人刷消息耗光主播积分 |
+| `CSP_REPORT_ONLY` | 设为 `1` 时内容安全策略（CSP）只报告不拦截。正常不用设；如果接入了新的外部脚本导致页面异常，可临时打开排查 |
 | `APP_SECRET` | 用来加密上游 API 密钥。不设置则自动生成 `data/secret.key`，**请备份，丢失后已保存的密钥无法解密** |
 
 ---
