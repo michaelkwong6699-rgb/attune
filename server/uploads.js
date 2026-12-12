@@ -35,4 +35,4 @@ const dropOnError = (req, res, next) => { res.on('finish', () => { if (res.statu
 // both checks around a multer middleware
 const guard = (multerMw, existing) => [precheck, multerMw, dropOnError, postcheck(existing)];
 
-module.exports = { MAX_REFS, REF_EXT, isVideo, isImage, limitMB, limitBytes, sizeOf, filesOf, drop, tooLarge, precheck, postcheck, guard };
+module.exports = { dropOnError, MAX_REFS, REF_EXT, isVideo, isImage, limitMB, limitBytes, sizeOf, filesOf, drop, tooLarge, precheck, postcheck, guard };

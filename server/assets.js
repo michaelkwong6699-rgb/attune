@@ -13,6 +13,7 @@ const { all, get, run, now, J, setting, settingNum, balance, addCredits, DATA_DI
 const { requireUser, requireAdmin, audit } = require('./auth');
 const up = require('./engine/upstream');
 const S = require('./engine/sheets');
+const U = require('./uploads');
 
 const UP = path.join(DATA_DIR, 'uploads');
 const LIB = path.join(DATA_DIR, 'library'); // never served statically
@@ -110,7 +111,7 @@ r.post('/:id/unlock', wrap(async (req, res) => {
 }));
 
 // generate a character card / set sheet
-r.post('/generate', sizePre, uploadImgs.array('images', 14), sizePost, wrap(async (req, res) => {
+r.post('/generate', sizePre, uploadImgs.array('images', 14), U.dropOnError, sizePost, wrap(async (req, res) => {
   const b = req.body; const files = req.files || []; const L = limits();
   const fail = (code, err, extra) => { dropFiles(req); return res.status(code).json({ error: err, ...extra }); };
   if (files.length > L.max_images) return fail(400, 'too_many_images', { max: L.max_images });
@@ -194,7 +195,7 @@ const libFields = (b, cur = {}) => {
 };
 const adminOut = (a) => ({ ...libOut(a, false), enabled: !!a.enabled, sort: a.sort, unlocks: get('SELECT COUNT(*) n, COALESCE(SUM(cost),0) s FROM asset_unlocks WHERE asset_id=?', a.id) });
 admin.get('/', (req, res) => res.json(all("SELECT * FROM assets WHERE scope='library' AND enabled>=0 ORDER BY kind, sort, id DESC").map(adminOut)));
-admin.post('/', uploadLib.single('file'), wrap(async (req, res) => {
+admin.post('/', uploadLib.single('file'), U.dropOnError, wrap(async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'invalid' });
   const prev = rid('.jpg');
   if (!makePreview(req.file.path, path.join(LIB, prev))) { fs.rmSync(req.file.path, { force: true }); return res.status(500).json({ error: 'preview_failed' }); }
