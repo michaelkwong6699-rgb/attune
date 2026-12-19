@@ -2,6 +2,11 @@
   "name": "attune",
   "version": "0.1.0",
   "description": "AI digital-human live streaming & customer-service platform (MVP)",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/michaelkwong6699-rgb/attune.git"
+  },
   "scripts": {
     "start": "node --no-warnings server/index.js",
     "build": "vite build web",

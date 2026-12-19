@@ -51,6 +51,9 @@ const pack = { present: false, version: '', items: 0, loaded: false, error: '' }
 function loadPack() {
   const mf = path.join(PACK, 'manifest.json');
   if (!fs.existsSync(mf)) return;
+  // The public source repository ships only manifest.json, not the ~520 MB of images (refpack/files/).
+  // Without them, stay quiet: the admin downloads the material from the original sites in the reference library page.
+  if (!fs.existsSync(PACK_FILES)) { console.log('[reflib] refpack/files not found: import the reference library from the admin page (参考库 → 从原站更新开源素材)'); return; }
   try {
     const m = JSON.parse(fs.readFileSync(mf, 'utf8'));
     Object.assign(pack, { present: true, version: String(m.version || ''), items: (m.items || []).length });
