@@ -1,0 +1,1413 @@
+{
+ "version": "1.0.0",
+ "snapshot": "2026-11-21",
+ "ranking": "Hugging Face downloads (last 30 days) on 2026-11-21, after filtering: commercial-use licence (Apache-2.0 / MIT), not sexual, not real-person face swap, not speed-only, works through a hosted fal.ai endpoint",
+ "provider": {
+  "name": "fal.ai",
+  "auth": "Authorization: Key <FAL_KEY>",
+  "queue_base": "https://queue.fal.run/"
+ },
+ "endpoints": {
+  "fal-ai/qwen-image-edit-2511/lora": {
+   "kind": "image-edit",
+   "image_param": "image_urls",
+   "max_loras": 3,
+   "cost_usd": "0.035 / megapixel"
+  },
+  "fal-ai/qwen-image-edit-2509-lora": {
+   "kind": "image-edit",
+   "image_param": "image_urls",
+   "max_loras": 3,
+   "cost_usd": "0.035 / megapixel"
+  },
+  "minimax/h3/image-to-video/lora": {
+   "kind": "video",
+   "image_param": "image_url",
+   "note": "no image = text-to-video 16:9; 5–15 s",
+   "cost_usd": "0.0625/s 480p, 0.075/s 768p"
+  },
+  "fal-ai/wan/v2.2-a14b/image-to-video/lora": {
+   "kind": "video",
+   "image_param": "image_url",
+   "lora_transformer": "high/low"
+  }
+ },
+ "default_credits": {
+  "image": 8,
+  "video_per_second": {
+   "480p": 15,
+   "768p": 18
+  }
+ },
+ "groups": {
+  "angle": {
+   "zh": "视角运镜",
+   "en": "Angles & camera",
+   "ja": "アングル・カメラ",
+   "ko": "앵글·카메라"
+  },
+  "people": {
+   "zh": "人物",
+   "en": "People",
+   "ja": "人物",
+   "ko": "인물"
+  },
+  "style": {
+   "zh": "风格转换",
+   "en": "Style",
+   "ja": "スタイル",
+   "ko": "스타일"
+  },
+  "fix": {
+   "zh": "修图增强",
+   "en": "Fix & enhance",
+   "ja": "補正・高画質化",
+   "ko": "보정·향상"
+  },
+  "light": {
+   "zh": "光影",
+   "en": "Lighting",
+   "ja": "ライティング",
+   "ko": "조명"
+  },
+  "fx": {
+   "zh": "趣味特效",
+   "en": "Fun effects",
+   "ja": "エフェクト",
+   "ko": "이펙트"
+  },
+  "action": {
+   "zh": "动作",
+   "en": "Action",
+   "ja": "アクション",
+   "ko": "액션"
+  }
+ },
+ "skills": [
+  {
+   "id": "anything2real",
+   "downloads_30d": 159405,
+   "category": "image",
+   "group": {
+    "zh": "风格转换",
+    "en": "Style",
+    "ja": "スタイル",
+    "ko": "스타일"
+   },
+   "name": {
+    "zh": "照片写实化",
+    "en": "Anything to Real",
+    "ja": "実写化",
+    "ko": "실사화"
+   },
+   "desc": {
+    "zh": "把插画、动漫、绘画变成真实照片，构图不变。",
+    "en": "Turns illustrations, anime or paintings into photos, keeping the composition.",
+    "ja": "イラストやアニメを写真風に変換。構図は維持。",
+    "ko": "일러스트·애니를 실사 사진으로. 구도 유지."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2511/lora",
+   "repo": "lrzjason/Anything2Real",
+   "repo_url": "https://huggingface.co/lrzjason/Anything2Real",
+   "loras": [
+    {
+     "path": "https://huggingface.co/lrzjason/Anything2Real/resolve/main/anything2real_2601_A_final_patched.safetensors",
+     "scale": 0.9
+    }
+   ],
+   "prompt_template": "change the picture 1 to realistic photograph, {text}",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": {
+    "zh": "可选：描述画面细节",
+    "en": "Optional: describe the image",
+    "ja": "任意：画像の説明",
+    "ko": "선택: 이미지 설명"
+   },
+   "enabled": true,
+   "rank": 1
+  },
+  {
+   "id": "multi-angle",
+   "downloads_30d": 64111,
+   "category": "image",
+   "group": {
+    "zh": "视角运镜",
+    "en": "Angles & camera",
+    "ja": "アングル・カメラ",
+    "ko": "앵글·카메라"
+   },
+   "name": {
+    "zh": "多角度换机位",
+    "en": "Multiple angles",
+    "ja": "マルチアングル",
+    "ko": "멀티 앵글"
+   },
+   "desc": {
+    "zh": "同一主体换到 96 种机位：正面 / 侧面 / 背面，平视 / 俯拍 / 仰拍，特写到远景。",
+    "en": "Re-shoots the subject from 96 camera positions.",
+    "ja": "同じ被写体を96のカメラ位置から。",
+    "ko": "같은 피사체를 96가지 카메라 위치로."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2511/lora",
+   "repo": "fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA",
+   "repo_url": "https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA",
+   "loras": [
+    {
+     "path": "https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA/resolve/main/qwen-image-edit-2511-multiple-angles-lora.safetensors",
+     "scale": 0.9
+    }
+   ],
+   "prompt_template": "<sks> {azimuth} {elevation} {distance}",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": null,
+   "options": {
+    "azimuth": [
+     "front view",
+     "right side view",
+     "back view",
+     "left side view"
+    ],
+    "elevation": [
+     "eye-level shot",
+     "high-angle shot",
+     "low-angle shot"
+    ],
+    "distance": [
+     "close-up",
+     "medium shot",
+     "wide shot"
+    ]
+   },
+   "enabled": true,
+   "rank": 2
+  },
+  {
+   "id": "anypose",
+   "downloads_30d": 42006,
+   "category": "image",
+   "group": {
+    "zh": "人物",
+    "en": "People",
+    "ja": "人物",
+    "ko": "인물"
+   },
+   "name": {
+    "zh": "姿势迁移",
+    "en": "AnyPose",
+    "ja": "ポーズ転写",
+    "ko": "포즈 전이"
+   },
+   "desc": {
+    "zh": "让图 1 的角色摆出图 2 里的姿势，可直接用参考库的姿势图。",
+    "en": "Makes the character in image 1 copy the pose in image 2 (works with pose library images).",
+    "ja": "画像1の人物に画像2のポーズを取らせる。",
+    "ko": "이미지1 인물이 이미지2 포즈를 따라함."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2511/lora",
+   "repo": "lilylilith/AnyPose",
+   "repo_url": "https://huggingface.co/lilylilith/AnyPose",
+   "loras": [
+    {
+     "path": "https://huggingface.co/lilylilith/AnyPose/resolve/main/2511-AnyPose-base-000006250.safetensors",
+     "scale": 0.7
+    },
+    {
+     "path": "https://huggingface.co/lilylilith/AnyPose/resolve/main/2511-AnyPose-helper-00006000.safetensors",
+     "scale": 0.7
+    }
+   ],
+   "prompt_template": "Make the person in image 1 do the exact same pose of the person in image 2. Remove the background of image 2, and replace it with the background of image 1. {text}",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    },
+    {
+     "role": "reference",
+     "label": {
+      "zh": "姿势参考",
+      "en": "Pose reference",
+      "ja": "ポーズ参考",
+      "ko": "포즈 참고"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": null,
+   "enabled": true,
+   "rank": 3
+  },
+  {
+   "id": "photo2anime",
+   "downloads_30d": 40424,
+   "category": "image",
+   "group": {
+    "zh": "风格转换",
+    "en": "Style",
+    "ja": "スタイル",
+    "ko": "스타일"
+   },
+   "name": {
+    "zh": "照片转动漫",
+    "en": "Photo to anime",
+    "ja": "写真をアニメ化",
+    "ko": "사진→애니"
+   },
+   "desc": {
+    "zh": "把照片变成日系动漫画风。",
+    "en": "Turns a photo into an anime image.",
+    "ja": "写真をアニメ画像に。",
+    "ko": "사진을 애니 이미지로."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2509-lora",
+   "repo": "autoweeb/Qwen-Image-Edit-2509-Photo-to-Anime",
+   "repo_url": "https://huggingface.co/autoweeb/Qwen-Image-Edit-2509-Photo-to-Anime",
+   "loras": [
+    {
+     "path": "https://huggingface.co/autoweeb/Qwen-Image-Edit-2509-Photo-to-Anime/resolve/main/Qwen-Image-Edit-2509-Photo-to-Anime_000001000.safetensors",
+     "scale": 1.0
+    }
+   ],
+   "prompt_template": "transform into anime",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "mit",
+   "attribution": null,
+   "text_hint": null,
+   "enabled": true,
+   "rank": 4
+  },
+  {
+   "id": "ultra-portrait",
+   "downloads_30d": 29346,
+   "category": "image",
+   "group": {
+    "zh": "人物",
+    "en": "People",
+    "ja": "人物",
+    "ko": "인물"
+   },
+   "name": {
+    "zh": "写实人像精修",
+    "en": "Ultra-realistic portrait",
+    "ja": "超リアル人物",
+    "ko": "초실사 인물"
+   },
+   "desc": {
+    "zh": "电影光、精致妆容、细腻皮肤，保持长相不变。",
+    "en": "Cinematic light, refined makeup and skin detail, same identity.",
+    "ja": "映画的な光と肌質感、顔立ちは維持。",
+    "ko": "시네마틱 조명·피부 디테일, 얼굴 유지."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2511/lora",
+   "repo": "prithivMLmods/Qwen-Image-Edit-2511-Ultra-Realistic-Portrait",
+   "repo_url": "https://huggingface.co/prithivMLmods/Qwen-Image-Edit-2511-Ultra-Realistic-Portrait",
+   "loras": [
+    {
+     "path": "https://huggingface.co/prithivMLmods/Qwen-Image-Edit-2511-Ultra-Realistic-Portrait/resolve/main/URP_20.safetensors",
+     "scale": 1.0
+    }
+   ],
+   "prompt_template": "ultra-realistic portrait, preserve identity, {text}",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": null,
+   "enabled": true,
+   "rank": 5
+  },
+  {
+   "id": "upscale-2k",
+   "downloads_30d": 20585,
+   "category": "image",
+   "group": {
+    "zh": "修图增强",
+    "en": "Fix & enhance",
+    "ja": "補正・高画質化",
+    "ko": "보정·향상"
+   },
+   "name": {
+    "zh": "高清放大",
+    "en": "Upscale 2K",
+    "ja": "高画質化 2K",
+    "ko": "2K 업스케일"
+   },
+   "desc": {
+    "zh": "把图片放大到约 2K，细节不糊。",
+    "en": "Enlarges images to about 2K without visible loss.",
+    "ja": "約2Kまで劣化なく拡大。",
+    "ko": "약 2K로 손실 없이 확대."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2511/lora",
+   "repo": "starsfriday/Qwen-Image-Edit-2511-Upscale2K",
+   "repo_url": "https://huggingface.co/starsfriday/Qwen-Image-Edit-2511-Upscale2K",
+   "loras": [
+    {
+     "path": "https://huggingface.co/starsfriday/Qwen-Image-Edit-2511-Upscale2K/resolve/main/qwen_image_edit_2511_upscale.safetensors",
+     "scale": 1.0
+    }
+   ],
+   "prompt_template": "Upscale this picture to 4K resolution.",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": null,
+   "enabled": true,
+   "rank": 6
+  },
+  {
+   "id": "spatial-physics",
+   "downloads_30d": 18923,
+   "category": "video",
+   "group": {
+    "zh": "动作",
+    "en": "Action",
+    "ja": "アクション",
+    "ko": "액션"
+   },
+   "name": {
+    "zh": "物体物理运动",
+    "en": "Spatial physics",
+    "ja": "物理モーション",
+    "ko": "물리 모션"
+   },
+   "desc": {
+    "zh": "文生视频：让物体的碰撞、弹跳、堆叠、下落更符合物理。作者说明仍在测试。",
+    "en": "Text-to-video: more believable collisions, bouncing, stacking and falling of objects (author marks it experimental).",
+    "ja": "物体の衝突・落下をより自然に（実験的）。",
+    "ko": "물체 충돌·낙하를 더 자연스럽게(실험적)."
+   },
+   "endpoint": "minimax/h3/image-to-video/lora",
+   "repo": "Jojocodex/minimax-h3-spatial-physics-lora",
+   "repo_url": "https://huggingface.co/Jojocodex/minimax-h3-spatial-physics-lora",
+   "loras": [
+    {
+     "path": "https://huggingface.co/Jojocodex/minimax-h3-spatial-physics-lora/resolve/main/wushu_spatial_physics_clean_3000_pruned.safetensors",
+     "scale": 0.5
+    }
+   ],
+   "prompt_template": "{text}, rigid objects, clear spatial layout, gravity-consistent trajectories",
+   "inputs": [],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": {
+    "zh": "描述物体和运动，例如：几个彩色积木从桌上滚落",
+    "en": "Describe objects and motion",
+    "ja": "物体と動きを記述",
+    "ko": "물체와 움직임을 설명"
+   },
+   "base_note": "MiniMax H3",
+   "enabled": true,
+   "rank": 7
+  },
+  {
+   "id": "camera-motion",
+   "downloads_30d": 18436,
+   "category": "video",
+   "group": {
+    "zh": "视角运镜",
+    "en": "Angles & camera",
+    "ja": "アングル・カメラ",
+    "ko": "앵글·카메라"
+   },
+   "name": {
+    "zh": "运镜控制",
+    "en": "Camera motion",
+    "ja": "カメラワーク",
+    "ko": "카메라 무빙"
+   },
+   "desc": {
+    "zh": "文生视频：推、拉、环绕、航拍、升降、手持跟拍等运镜。",
+    "en": "Text-to-video camera moves: push-in, pull-back, orbit, aerial, crane, handheld.",
+    "ja": "プッシュイン、オービット、空撮などのカメラワーク。",
+    "ko": "푸시인·오빗·항공·핸드헬드 등 카메라 무빙."
+   },
+   "endpoint": "minimax/h3/image-to-video/lora",
+   "repo": "Jojocodex/minimax-h3-Camera-Motion-lora",
+   "repo_url": "https://huggingface.co/Jojocodex/minimax-h3-Camera-Motion-lora",
+   "loras": [
+    {
+     "path": "https://huggingface.co/Jojocodex/minimax-h3-Camera-Motion-lora/resolve/main/camera_motion_h3_lora_v1_3000_pruned.safetensors",
+     "scale": 0.9
+    }
+   ],
+   "prompt_template": "camera motion, {text}, {move}",
+   "inputs": [],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": {
+    "zh": "描述人物和场景",
+    "en": "Describe subject and scene",
+    "ja": "被写体とシーンを記述",
+    "ko": "피사체와 장면 설명"
+   },
+   "base_note": "MiniMax H3",
+   "options": {
+    "move": [
+     "slow push-in",
+     "pull-back",
+     "handheld tracking shot",
+     "slow orbit",
+     "aerial drone shot",
+     "crane reveal",
+     "push-in then pull-back",
+     "close-up"
+    ]
+   },
+   "enabled": true,
+   "rank": 8
+  },
+  {
+   "id": "unblur",
+   "downloads_30d": 15212,
+   "category": "image",
+   "group": {
+    "zh": "修图增强",
+    "en": "Fix & enhance",
+    "ja": "補正・高画質化",
+    "ko": "보정·향상"
+   },
+   "name": {
+    "zh": "去模糊增强",
+    "en": "Unblur & upscale",
+    "ja": "ぼけ補正",
+    "ko": "블러 제거"
+   },
+   "desc": {
+    "zh": "恢复模糊图片的清晰度和细节。",
+    "en": "Restores sharpness and detail in blurry images.",
+    "ja": "ぼやけた画像を鮮明に。",
+    "ko": "흐릿한 이미지를 선명하게."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2511/lora",
+   "repo": "prithivMLmods/Qwen-Image-Edit-2511-Unblur-Upscale",
+   "repo_url": "https://huggingface.co/prithivMLmods/Qwen-Image-Edit-2511-Unblur-Upscale",
+   "loras": [
+    {
+     "path": "https://huggingface.co/prithivMLmods/Qwen-Image-Edit-2511-Unblur-Upscale/resolve/main/Qwen-Image-Edit-Unblur-Upscale_20.safetensors",
+     "scale": 1.0
+    }
+   ],
+   "prompt_template": "unblur and upscale",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": null,
+   "enabled": true,
+   "rank": 9
+  },
+  {
+   "id": "skin-detail",
+   "downloads_30d": 14476,
+   "category": "image",
+   "group": {
+    "zh": "人物",
+    "en": "People",
+    "ja": "人物",
+    "ko": "인물"
+   },
+   "name": {
+    "zh": "皮肤质感",
+    "en": "Natural skin detail",
+    "ja": "肌の質感",
+    "ko": "피부 디테일"
+   },
+   "desc": {
+    "zh": "让人物皮肤纹理更自然真实，去掉塑料感。",
+    "en": "More natural, detailed skin texture.",
+    "ja": "肌をより自然でリアルに。",
+    "ko": "피부 질감을 더 자연스럽게."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2509-lora",
+   "repo": "tlennon-ie/qwen-edit-skin",
+   "repo_url": "https://huggingface.co/tlennon-ie/qwen-edit-skin",
+   "loras": [
+    {
+     "path": "https://huggingface.co/tlennon-ie/qwen-edit-skin/resolve/main/qwen-edit-skin.safetensors",
+     "scale": 1.2
+    }
+   ],
+   "prompt_template": "make the subjects skin details more prominent and natural",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": null,
+   "enabled": true,
+   "rank": 10
+  },
+  {
+   "id": "next-scene",
+   "downloads_30d": 13128,
+   "category": "image",
+   "group": {
+    "zh": "视角运镜",
+    "en": "Angles & camera",
+    "ja": "アングル・カメラ",
+    "ko": "앵글·카메라"
+   },
+   "name": {
+    "zh": "下一镜头",
+    "en": "Next scene",
+    "ja": "次のシーン",
+    "ko": "다음 장면"
+   },
+   "desc": {
+    "zh": "按上一张图生成连续的下一镜头（推拉摇移、换景别、光线变化），适合分镜。",
+    "en": "Generates the next shot in a sequence — camera moves, reframing, lighting changes. Great for storyboards.",
+    "ja": "前の画像から連続する次のカットを生成。",
+    "ko": "이전 이미지에서 이어지는 다음 컷 생성."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2509-lora",
+   "repo": "lovis93/next-scene-qwen-image-lora-2509",
+   "repo_url": "https://huggingface.co/lovis93/next-scene-qwen-image-lora-2509",
+   "loras": [
+    {
+     "path": "https://huggingface.co/lovis93/next-scene-qwen-image-lora-2509/resolve/main/next-scene_lora-v2-3000.safetensors",
+     "scale": 0.75
+    }
+   ],
+   "prompt_template": "Next Scene: {text}",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "mit",
+   "attribution": "next-scene LoRA by lovis93 (MIT)",
+   "text_hint": {
+    "zh": "描述镜头怎么动、画面怎么变",
+    "en": "Describe the camera move and change",
+    "ja": "カメラの動きと変化を記述",
+    "ko": "카메라 움직임과 변화를 설명"
+   },
+   "enabled": true,
+   "rank": 11
+  },
+  {
+   "id": "studio-delight",
+   "downloads_30d": 12786,
+   "category": "image",
+   "group": {
+    "zh": "光影",
+    "en": "Lighting",
+    "ja": "ライティング",
+    "ko": "조명"
+   },
+   "name": {
+    "zh": "影棚均匀光",
+    "en": "Studio de-light",
+    "ja": "スタジオ均一光",
+    "ko": "스튜디오 균일광"
+   },
+   "desc": {
+    "zh": "去掉原有光影，换成柔和均匀的影棚光，适合做角色设定图。",
+    "en": "Removes existing lighting for soft, even studio light.",
+    "ja": "既存の光を除き均一なスタジオ光に。",
+    "ko": "기존 조명 제거, 균일한 스튜디오 조명."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2511/lora",
+   "repo": "prithivMLmods/QIE-2511-Studio-DeLight",
+   "repo_url": "https://huggingface.co/prithivMLmods/QIE-2511-Studio-DeLight",
+   "loras": [
+    {
+     "path": "https://huggingface.co/prithivMLmods/QIE-2511-Studio-DeLight/resolve/main/QIE-2511-Studio-DeLight-5000.safetensors",
+     "scale": 1.0
+    }
+   ],
+   "prompt_template": "Neutral uniform lighting Preserve identity and composition",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": null,
+   "enabled": true,
+   "rank": 12
+  },
+  {
+   "id": "object-adder",
+   "downloads_30d": 11058,
+   "category": "image",
+   "group": {
+    "zh": "修图增强",
+    "en": "Fix & enhance",
+    "ja": "補正・高画質化",
+    "ko": "보정·향상"
+   },
+   "name": {
+    "zh": "添加物体",
+    "en": "Add objects",
+    "ja": "オブジェクト追加",
+    "ko": "사물 추가"
+   },
+   "desc": {
+    "zh": "按文字往画面里加东西，光线和背景保持一致。",
+    "en": "Adds the objects you describe, matching light and background.",
+    "ja": "指定した物を自然に追加。",
+    "ko": "설명한 사물을 자연스럽게 추가."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2511/lora",
+   "repo": "prithivMLmods/Qwen-Image-Edit-2511-Object-Adder",
+   "repo_url": "https://huggingface.co/prithivMLmods/Qwen-Image-Edit-2511-Object-Adder",
+   "loras": [
+    {
+     "path": "https://huggingface.co/prithivMLmods/Qwen-Image-Edit-2511-Object-Adder/resolve/main/Qwen-Image-Edit-2511-Object-Adder.safetensors",
+     "scale": 1.0
+    }
+   ],
+   "prompt_template": "Add the specified objects to the image while preserving the background lighting and surrounding elements, maintaining realism and original details. Add: {text}",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": {
+    "zh": "要添加什么，例如：桌上一杯咖啡",
+    "en": "What to add",
+    "ja": "追加するもの",
+    "ko": "추가할 것"
+   },
+   "enabled": true,
+   "rank": 13
+  },
+  {
+   "id": "style-transfer",
+   "downloads_30d": 10093,
+   "category": "image",
+   "group": {
+    "zh": "风格转换",
+    "en": "Style",
+    "ja": "スタイル",
+    "ko": "스타일"
+   },
+   "name": {
+    "zh": "参考图风格迁移",
+    "en": "Style transfer",
+    "ja": "スタイル転写",
+    "ko": "스타일 전이"
+   },
+   "desc": {
+    "zh": "把图 1 变成图 2 的画风，结构不变（作者标注为测试版）。",
+    "en": "Applies the style of image 2 to image 1 (author marks it alpha).",
+    "ja": "画像1を画像2の画風に（α版）。",
+    "ko": "이미지1을 이미지2 화풍으로(알파)."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2511/lora",
+   "repo": "zooeyy/Style-Transfer",
+   "repo_url": "https://huggingface.co/zooeyy/Style-Transfer",
+   "loras": [
+    {
+     "path": "https://huggingface.co/zooeyy/Style-Transfer/resolve/main/Style%20Transfer-Alpha-V0.5.safetensors",
+     "scale": 0.8
+    }
+   ],
+   "prompt_template": "图1变为图2风格",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    },
+    {
+     "role": "reference",
+     "label": {
+      "zh": "风格参考",
+      "en": "Style reference",
+      "ja": "スタイル参考",
+      "ko": "스타일 참고"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": null,
+   "enabled": true,
+   "rank": 14
+  },
+  {
+   "id": "action-figure",
+   "downloads_30d": 9730,
+   "category": "image",
+   "group": {
+    "zh": "趣味特效",
+    "en": "Fun effects",
+    "ja": "エフェクト",
+    "ko": "이펙트"
+   },
+   "name": {
+    "zh": "变手办",
+    "en": "Action figure",
+    "ja": "フィギュア化",
+    "ko": "액션 피규어"
+   },
+   "desc": {
+    "zh": "把人物或物体变成带关节的塑料手办。",
+    "en": "Turns any subject into a jointed plastic action figure.",
+    "ja": "被写体を可動フィギュアに。",
+    "ko": "피사체를 관절 피규어로."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2511/lora",
+   "repo": "systms/SYSTMS-ACTION-LoRA-Qwen-Image-Edit-2511",
+   "repo_url": "https://huggingface.co/systms/SYSTMS-ACTION-LoRA-Qwen-Image-Edit-2511",
+   "loras": [
+    {
+     "path": "https://huggingface.co/systms/SYSTMS-ACTION-LoRA-Qwen-Image-Edit-2511/resolve/main/QWEN_EDIT_ACTION_V1.safetensors",
+     "scale": 1.0
+    }
+   ],
+   "prompt_template": "action the {text}",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": {
+    "zh": "要变的对象，留空则整张图",
+    "en": "Subject (blank = whole scene)",
+    "ja": "対象（空欄で全体）",
+    "ko": "대상(비우면 전체)"
+   },
+   "text_default": "scene",
+   "enabled": true,
+   "rank": 15
+  },
+  {
+   "id": "polaroid",
+   "downloads_30d": 8578,
+   "category": "image",
+   "group": {
+    "zh": "风格转换",
+    "en": "Style",
+    "ja": "スタイル",
+    "ko": "스타일"
+   },
+   "name": {
+    "zh": "拍立得",
+    "en": "Polaroid photo",
+    "ja": "ポラロイド",
+    "ko": "폴라로이드"
+   },
+   "desc": {
+    "zh": "变成带白边、颗粒和暗角的拍立得照片。",
+    "en": "Instant-film look with grain, vignette and white frame.",
+    "ja": "粒子感と白枠のインスタント写真風。",
+    "ko": "그레인·비네팅의 즉석 사진 느낌."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2511/lora",
+   "repo": "prithivMLmods/Qwen-Image-Edit-2511-Polaroid-Photo",
+   "repo_url": "https://huggingface.co/prithivMLmods/Qwen-Image-Edit-2511-Polaroid-Photo",
+   "loras": [
+    {
+     "path": "https://huggingface.co/prithivMLmods/Qwen-Image-Edit-2511-Polaroid-Photo/resolve/main/Qwen-Image-Edit-2511-Polaroid-Photo.safetensors",
+     "scale": 1.0
+    }
+   ],
+   "prompt_template": "cinematic polaroid with soft grain subtle vignette gentle lighting white frame, preserving realistic texture and details",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": null,
+   "enabled": true,
+   "rank": 16
+  },
+  {
+   "id": "light-migration",
+   "downloads_30d": 7306,
+   "category": "image",
+   "group": {
+    "zh": "光影",
+    "en": "Lighting",
+    "ja": "ライティング",
+    "ko": "조명"
+   },
+   "name": {
+    "zh": "光影迁移",
+    "en": "Light migration",
+    "ja": "ライティング転写",
+    "ko": "조명 전이"
+   },
+   "desc": {
+    "zh": "去掉图 1 原有的光，按图 2 的光线和色调重新打光。",
+    "en": "Relights image 1 with the light and tone of image 2.",
+    "ja": "画像2の光と色調で画像1を再照明。",
+    "ko": "이미지2의 조명·톤으로 이미지1 재조명."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2509-lora",
+   "repo": "dx8152/Qwen-Edit-2509-Light-Migration",
+   "repo_url": "https://huggingface.co/dx8152/Qwen-Edit-2509-Light-Migration",
+   "loras": [
+    {
+     "path": "https://huggingface.co/dx8152/Qwen-Edit-2509-Light-Migration/resolve/main/%E5%8F%82%E8%80%83%E8%89%B2%E8%B0%83.safetensors",
+     "scale": 1.0
+    }
+   ],
+   "prompt_template": "参考色调，移除图1原有的光照并参考图2的光照和色调对图1重新照明",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    },
+    {
+     "role": "reference",
+     "label": {
+      "zh": "光线参考",
+      "en": "Lighting reference",
+      "ja": "ライト参考",
+      "ko": "조명 참고"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": null,
+   "enabled": true,
+   "rank": 17
+  },
+  {
+   "id": "object-remover",
+   "downloads_30d": 7099,
+   "category": "image",
+   "group": {
+    "zh": "修图增强",
+    "en": "Fix & enhance",
+    "ja": "補正・高画質化",
+    "ko": "보정·향상"
+   },
+   "name": {
+    "zh": "移除物体",
+    "en": "Remove objects",
+    "ja": "オブジェクト除去",
+    "ko": "사물 제거"
+   },
+   "desc": {
+    "zh": "按文字删掉画面里的东西，背景自动补全。",
+    "en": "Removes what you describe and fills in the background.",
+    "ja": "指定した物を消して背景を補完。",
+    "ko": "설명한 사물을 지우고 배경 보완."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2511/lora",
+   "repo": "prithivMLmods/Qwen-Image-Edit-2511-Object-Remover",
+   "repo_url": "https://huggingface.co/prithivMLmods/Qwen-Image-Edit-2511-Object-Remover",
+   "loras": [
+    {
+     "path": "https://huggingface.co/prithivMLmods/Qwen-Image-Edit-2511-Object-Remover/resolve/main/Qwen-Image-Edit-2511-Object-Remover.safetensors",
+     "scale": 1.0
+    }
+   ],
+   "prompt_template": "Remove the specified objects from the image while preserving the background and remaining elements, maintaining realism and original details. Remove: {text}",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": {
+    "zh": "要删掉什么",
+    "en": "What to remove",
+    "ja": "消すもの",
+    "ko": "지울 것"
+   },
+   "enabled": true,
+   "rank": 18
+  },
+  {
+   "id": "3d-donghua",
+   "downloads_30d": 5486,
+   "category": "image",
+   "group": {
+    "zh": "风格转换",
+    "en": "Style",
+    "ja": "スタイル",
+    "ko": "스타일"
+   },
+   "name": {
+    "zh": "3D 国漫风",
+    "en": "3D donghua style",
+    "ja": "3D中国アニメ風",
+    "ko": "3D 중국 애니풍"
+   },
+   "desc": {
+    "zh": "把照片或 2D 图变成 3D 国产动画风格。",
+    "en": "Turns photos or 2D art into a 3D Chinese animation look.",
+    "ja": "写真や2Dを3D中国アニメ風に。",
+    "ko": "사진·2D를 3D 중국 애니풍으로."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2511/lora",
+   "repo": "WarmBloodAban/Anyto3DDonghuaStyle",
+   "repo_url": "https://huggingface.co/WarmBloodAban/Anyto3DDonghuaStyle",
+   "loras": [
+    {
+     "path": "https://huggingface.co/WarmBloodAban/Anyto3DDonghuaStyle/resolve/main/3DChineseStyle_25.safetensors",
+     "scale": 0.9
+    }
+   ],
+   "prompt_template": "transform into 3d style",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": null,
+   "enabled": true,
+   "rank": 19
+  },
+  {
+   "id": "relight",
+   "downloads_30d": 4996,
+   "category": "image",
+   "group": {
+    "zh": "光影",
+    "en": "Lighting",
+    "ja": "ライティング",
+    "ko": "조명"
+   },
+   "name": {
+    "zh": "文字重新打光",
+    "en": "Relight",
+    "ja": "リライト",
+    "ko": "리라이트"
+   },
+   "desc": {
+    "zh": "用文字描述新光线，例如窗帘透进的柔光、霓虹灯、夕阳。",
+    "en": "Describe new lighting in words — window light, neon, sunset.",
+    "ja": "言葉で新しい光を指定。",
+    "ko": "말로 새 조명을 지정."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2509-lora",
+   "repo": "dx8152/Qwen-Image-Edit-2509-Relight",
+   "repo_url": "https://huggingface.co/dx8152/Qwen-Image-Edit-2509-Relight",
+   "loras": [
+    {
+     "path": "https://huggingface.co/dx8152/Qwen-Image-Edit-2509-Relight/resolve/main/Qwen-Edit-Relight.safetensors",
+     "scale": 1.0
+    }
+   ],
+   "prompt_template": "重新照明,{text}",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": {
+    "zh": "描述光线，例如：用窗帘透光的柔和漫射光",
+    "en": "Describe the light",
+    "ja": "光を記述",
+    "ko": "조명 설명"
+   },
+   "enabled": true,
+   "rank": 20
+  },
+  {
+   "id": "flat-log",
+   "downloads_30d": 3632,
+   "category": "image",
+   "group": {
+    "zh": "光影",
+    "en": "Lighting",
+    "ja": "ライティング",
+    "ko": "조명"
+   },
+   "name": {
+    "zh": "电影 Log 灰片",
+    "en": "Cinematic flat log",
+    "ja": "シネマ Log",
+    "ko": "시네마 로그"
+   },
+   "desc": {
+    "zh": "降低对比和饱和度，得到方便调色的电影灰片。",
+    "en": "Low-contrast, low-saturation log look for grading.",
+    "ja": "グレーディング向けの低コントラストLog調。",
+    "ko": "색보정용 저대비 로그 룩."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2511/lora",
+   "repo": "prithivMLmods/QIE-2511-Cinematic-FlatLog-Control",
+   "repo_url": "https://huggingface.co/prithivMLmods/QIE-2511-Cinematic-FlatLog-Control",
+   "loras": [
+    {
+     "path": "https://huggingface.co/prithivMLmods/QIE-2511-Cinematic-FlatLog-Control/resolve/main/QIE-2511-Cinematic-FlatLog-Control-3200.safetensors",
+     "scale": 1.0
+    }
+   ],
+   "prompt_template": "Transform into a cinematic flat log",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": null,
+   "enabled": true,
+   "rank": 21
+  },
+  {
+   "id": "inflate",
+   "downloads_30d": 3261,
+   "category": "image",
+   "group": {
+    "zh": "趣味特效",
+    "en": "Fun effects",
+    "ja": "エフェクト",
+    "ko": "이펙트"
+   },
+   "name": {
+    "zh": "充气效果",
+    "en": "Inflate",
+    "ja": "膨らませる",
+    "ko": "부풀리기"
+   },
+   "desc": {
+    "zh": "把指定对象变成充气气球的样子。",
+    "en": "Inflates the subject like a balloon.",
+    "ja": "対象を風船のように膨らませる。",
+    "ko": "대상을 풍선처럼 부풀림."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2511/lora",
+   "repo": "systms/SYSTMS-INFL8-LoRA-Qwen-Image-Edit-2511",
+   "repo_url": "https://huggingface.co/systms/SYSTMS-INFL8-LoRA-Qwen-Image-Edit-2511",
+   "loras": [
+    {
+     "path": "https://huggingface.co/systms/SYSTMS-INFL8-LoRA-Qwen-Image-Edit-2511/resolve/main/SYSTMS_INFL8_LoRA_Qwen_Image_Edit_2511.safetensors",
+     "scale": 1.0
+    }
+   ],
+   "prompt_template": "inflate the {text}",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": {
+    "zh": "要充气的对象",
+    "en": "What to inflate",
+    "ja": "対象",
+    "ko": "대상"
+   },
+   "enabled": true,
+   "rank": 22
+  },
+  {
+   "id": "extract-outfit",
+   "downloads_30d": 3228,
+   "category": "image",
+   "group": {
+    "zh": "人物",
+    "en": "People",
+    "ja": "人物",
+    "ko": "인물"
+   },
+   "name": {
+    "zh": "提取服装平铺图",
+    "en": "Extract outfit",
+    "ja": "衣装抽出",
+    "ko": "의상 추출"
+   },
+   "desc": {
+    "zh": "把照片里的衣服提取成平铺展示图，适合做换装和服装库。",
+    "en": "Extracts clothing into a flat studio mockup.",
+    "ja": "服を平置きモックアップに。",
+    "ko": "옷을 플랫 목업으로 추출."
+   },
+   "endpoint": "fal-ai/qwen-image-edit-2511/lora",
+   "repo": "prithivMLmods/QIE-2511-Extract-Outfit",
+   "repo_url": "https://huggingface.co/prithivMLmods/QIE-2511-Extract-Outfit",
+   "loras": [
+    {
+     "path": "https://huggingface.co/prithivMLmods/QIE-2511-Extract-Outfit/resolve/main/QIE-2511-Extract-Outfit-4200.safetensors",
+     "scale": 1.0
+    }
+   ],
+   "prompt_template": "Extract the clothing and create a flat mockup.",
+   "inputs": [
+    {
+     "role": "source",
+     "label": {
+      "zh": "原图",
+      "en": "Source image",
+      "ja": "元画像",
+      "ko": "원본 이미지"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": null,
+   "enabled": true,
+   "rank": 23
+  },
+  {
+   "id": "wushu-action",
+   "downloads_30d": 3010,
+   "category": "video",
+   "group": {
+    "zh": "动作",
+    "en": "Action",
+    "ja": "アクション",
+    "ko": "액션"
+   },
+   "name": {
+    "zh": "武打动作",
+    "en": "Kung fu action",
+    "ja": "カンフーアクション",
+    "ko": "무술 액션"
+   },
+   "desc": {
+    "zh": "文生视频：拳脚、腿法、棍法等武打动作，适合动作短剧。",
+    "en": "Text-to-video martial arts: punches, kicks, staff work.",
+    "ja": "拳法・蹴り・棒術などの武術動作。",
+    "ko": "주먹·발차기·봉술 등 무술 동작."
+   },
+   "endpoint": "minimax/h3/image-to-video/lora",
+   "repo": "Jojocodex/minimax-h3-wushu-action-lora",
+   "repo_url": "https://huggingface.co/Jojocodex/minimax-h3-wushu-action-lora",
+   "loras": [
+    {
+     "path": "https://huggingface.co/Jojocodex/minimax-h3-wushu-action-lora/resolve/main/old/wushu_action_h3_lora_v5_3000_fl2va_no-adaln.safetensors",
+     "scale": 0.5
+    }
+   ],
+   "prompt_template": "wushu_action, {text}",
+   "inputs": [],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": {
+    "zh": "描述人物、招式、场景",
+    "en": "Describe fighter, moves, scene",
+    "ja": "人物・技・場面を記述",
+    "ko": "인물·기술·장면 설명"
+   },
+   "base_note": "MiniMax H3",
+   "companion": {
+    "path": "https://huggingface.co/Jojocodex/minimax-h3-spatial-physics-lora/resolve/main/wushu_spatial_physics_clean_3000_pruned.safetensors",
+    "scale": 0.3
+   },
+   "enabled": true,
+   "rank": 24
+  },
+  {
+   "id": "orbit-360",
+   "downloads_30d": 2217,
+   "category": "video",
+   "group": {
+    "zh": "视角运镜",
+    "en": "Angles & camera",
+    "ja": "アングル・カメラ",
+    "ko": "앵글·카메라"
+   },
+   "name": {
+    "zh": "环绕镜头",
+    "en": "Orbit shot",
+    "ja": "オービットショット",
+    "ko": "오빗 샷"
+   },
+   "desc": {
+    "zh": "图生视频：镜头绕主体旋转。",
+    "en": "Image-to-video: the camera orbits around the subject.",
+    "ja": "カメラが被写体の周りを回る。",
+    "ko": "카메라가 피사체 주위를 회전."
+   },
+   "endpoint": "fal-ai/wan/v2.2-a14b/image-to-video/lora",
+   "repo": "ostris/wan22_i2v_14b_orbit_shot_lora",
+   "repo_url": "https://huggingface.co/ostris/wan22_i2v_14b_orbit_shot_lora",
+   "loras": [
+    {
+     "path": "https://huggingface.co/ostris/wan22_i2v_14b_orbit_shot_lora/resolve/main/wan22_14b_i2v_orbit_high_noise.safetensors",
+     "scale": 1.0,
+     "transformer": "high"
+    },
+    {
+     "path": "https://huggingface.co/ostris/wan22_i2v_14b_orbit_shot_lora/resolve/main/wan22_14b_i2v_orbit_low_noise.safetensors",
+     "scale": 1.0,
+     "transformer": "low"
+    }
+   ],
+   "prompt_template": "orbit 360 around {text}",
+   "inputs": [
+    {
+     "role": "first_frame",
+     "label": {
+      "zh": "首帧图",
+      "en": "First frame",
+      "ja": "最初のフレーム",
+      "ko": "첫 프레임"
+     }
+    }
+   ],
+   "license": "apache-2.0",
+   "attribution": null,
+   "text_hint": {
+    "zh": "主体是什么",
+    "en": "What is the subject",
+    "ja": "被写体",
+    "ko": "피사체"
+   },
+   "enabled": true,
+   "rank": 25
+  }
+ ]
+}

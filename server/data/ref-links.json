@@ -1,0 +1,164 @@
+{
+ "links": [
+  {
+   "id": "gia-pose",
+   "kind": "pose",
+   "url": "https://ai-pose-gallery.pages.dev/",
+   "name": {
+    "zh": "ギア 姿势白模库（1,439 张）",
+    "en": "Gia pose gallery (mannequin)",
+    "ja": "ギア ポーズ素体ギャラリー",
+    "ko": "Gia 포즈 마네킹 갤러리"
+   },
+   "note": {
+    "zh": "该图库不允许打包转载，请到原站挑选单张图片下载，再上传为参考图。原站规则：可商用参考，禁止批量下载、转载、再售；不得用于真人或未成年人。",
+    "en": "This gallery can't be bundled here. Pick single images on the original site, download them, then upload as references. Site rules: commercial reference use OK; no bulk download, reposting or resale; not for real people or minors.",
+    "ja": "このギャラリーは同梱できません。元サイトで1枚ずつ選んでダウンロードし、参考画像としてアップロードしてください。元サイトの規約：商用の参考利用可、一括ダウンロード・転載・再販は禁止、実在人物や未成年への利用は不可。",
+    "ko": "이 갤러리는 함께 제공할 수 없습니다. 원 사이트에서 이미지를 한 장씩 골라 내려받은 뒤 참고 이미지로 업로드하세요. 원 사이트 규칙: 상업적 참고 사용 가능, 일괄 다운로드·재게시·재판매 금지, 실존 인물·미성년자 용도 금지."
+   },
+   "enabled": true
+  },
+  {
+   "id": "gia-depth",
+   "kind": "pose",
+   "url": "https://ai-pose-depth-gallery.pages.dev/",
+   "name": {
+    "zh": "ギア 姿势深度图库",
+    "en": "Gia pose depth-map gallery",
+    "ja": "ギア ポーズ深度マップ",
+    "ko": "Gia 포즈 깊이맵 갤러리"
+   },
+   "note": {
+    "zh": "该图库不允许打包转载，请到原站挑选单张图片下载，再上传为参考图。原站规则：可商用参考，禁止批量下载、转载、再售；不得用于真人或未成年人。",
+    "en": "This gallery can't be bundled here. Pick single images on the original site, download them, then upload as references. Site rules: commercial reference use OK; no bulk download, reposting or resale; not for real people or minors.",
+    "ja": "このギャラリーは同梱できません。元サイトで1枚ずつ選んでダウンロードし、参考画像としてアップロードしてください。元サイトの規約：商用の参考利用可、一括ダウンロード・転載・再販は禁止、実在人物や未成年への利用は不可。",
+    "ko": "이 갤러리는 함께 제공할 수 없습니다. 원 사이트에서 이미지를 한 장씩 골라 내려받은 뒤 참고 이미지로 업로드하세요. 원 사이트 규칙: 상업적 참고 사용 가능, 일괄 다운로드·재게시·재판매 금지, 실존 인물·미성년자 용도 금지."
+   },
+   "enabled": true
+  },
+  {
+   "id": "gia-costume",
+   "kind": "costume",
+   "url": "https://ai-costume-gallery.pages.dev/",
+   "name": {
+    "zh": "ギア 服装库（写实 / 动漫）",
+    "en": "Gia costume gallery (realistic / anime)",
+    "ja": "ギア 衣装ギャラリー",
+    "ko": "Gia 의상 갤러리"
+   },
+   "note": {
+    "zh": "该图库不允许打包转载，请到原站挑选单张图片下载，再上传为参考图。原站规则：可商用参考，禁止批量下载、转载、再售；不得用于真人或未成年人。",
+    "en": "This gallery can't be bundled here. Pick single images on the original site, download them, then upload as references. Site rules: commercial reference use OK; no bulk download, reposting or resale; not for real people or minors.",
+    "ja": "このギャラリーは同梱できません。元サイトで1枚ずつ選んでダウンロードし、参考画像としてアップロードしてください。元サイトの規約：商用の参考利用可、一括ダウンロード・転載・再販は禁止、実在人物や未成年への利用は不可。",
+    "ko": "이 갤러리는 함께 제공할 수 없습니다. 원 사이트에서 이미지를 한 장씩 골라 내려받은 뒤 참고 이미지로 업로드하세요. 원 사이트 규칙: 상업적 참고 사용 가능, 일괄 다운로드·재게시·재판매 금지, 실존 인물·미성년자 용도 금지."
+   },
+   "enabled": true
+  },
+  {
+   "id": "charadb",
+   "kind": "costume",
+   "url": "https://charadb-2fi.pages.dev/",
+   "name": {
+    "zh": "CharaDB 二次元服装（440 套）",
+    "en": "CharaDB anime costumes",
+    "ja": "CharaDB アニメ衣装",
+    "ko": "CharaDB 애니 의상"
+   },
+   "note": {
+    "zh": "该图库不允许打包转载，请到原站挑选单张图片下载，再上传为参考图。原站规则：可商用参考，禁止批量下载、转载、再售；不得用于真人或未成年人。",
+    "en": "This gallery can't be bundled here. Pick single images on the original site, download them, then upload as references. Site rules: commercial reference use OK; no bulk download, reposting or resale; not for real people or minors.",
+    "ja": "このギャラリーは同梱できません。元サイトで1枚ずつ選んでダウンロードし、参考画像としてアップロードしてください。元サイトの規約：商用の参考利用可、一括ダウンロード・転載・再販は禁止、実在人物や未成年への利用は不可。",
+    "ko": "이 갤러리는 함께 제공할 수 없습니다. 원 사이트에서 이미지를 한 장씩 골라 내려받은 뒤 참고 이미지로 업로드하세요. 원 사이트 규칙: 상업적 참고 사용 가능, 일괄 다운로드·재게시·재판매 금지, 실존 인물·미성년자 용도 금지."
+   },
+   "enabled": true
+  },
+  {
+   "id": "gia-portrait",
+   "kind": "portrait",
+   "url": "https://ai-portrait-gallery.pages.dev/",
+   "name": {
+    "zh": "ギア 人像库原站（已收录，可看更新）",
+    "en": "Gia portrait gallery (included; check for new)",
+    "ja": "ギア 人物ギャラリー（収録済み）",
+    "ko": "Gia 인물 갤러리 (수록됨)"
+   },
+   "note": null,
+   "enabled": true
+  },
+  {
+   "id": "stocksnap-men",
+   "kind": "pose",
+   "gender": "male",
+   "url": "https://stocksnap.io/search/men",
+   "enabled": true,
+   "name": {
+    "zh": "StockSnap 男性照片（CC0）",
+    "en": "StockSnap men photos (CC0)",
+    "ja": "StockSnap 男性写真（CC0）",
+    "ko": "StockSnap 남성 사진 (CC0)"
+   },
+   "note": {
+    "zh": "CC0 免费可商用，不需署名。真人照片，适合找男性动作和穿搭参考。",
+    "en": "CC0, free for commercial use, no credit needed. Real photos for male poses and outfits.",
+    "ja": "CC0・商用可・クレジット不要。男性のポーズや服装の実写参考に。",
+    "ko": "CC0, 상업적 사용 가능, 출처 표기 불필요. 남성 포즈·의상 실사 참고용."
+   }
+  },
+  {
+   "id": "artprof-photos",
+   "kind": "pose",
+   "gender": "male",
+   "url": "https://artprof.org/resources/reference-photo-collection/",
+   "enabled": true,
+   "name": {
+    "zh": "Art Prof 参考照片集（含男性人体）",
+    "en": "Art Prof reference photo collection",
+    "ja": "Art Prof 参考写真集",
+    "ko": "Art Prof 참고 사진 모음"
+   },
+   "note": {
+    "zh": "CC BY 2.0：可商用，但必须注明来源 Art Prof。",
+    "en": "CC BY 2.0: commercial use OK, but you must credit Art Prof.",
+    "ja": "CC BY 2.0：商用可、Art Prof のクレジット表記が必要。",
+    "ko": "CC BY 2.0: 상업적 사용 가능, Art Prof 출처 표기 필수."
+   }
+  },
+  {
+   "id": "posemyart",
+   "kind": "pose",
+   "gender": "male",
+   "url": "https://posemy.art/",
+   "enabled": true,
+   "name": {
+    "zh": "PoseMy.Art 3D 摆姿势工具（男 / 女人偶）",
+    "en": "PoseMy.Art 3D posing tool",
+    "ja": "PoseMy.Art 3Dポーズツール",
+    "ko": "PoseMy.Art 3D 포즈 도구"
+   },
+   "note": {
+    "zh": "在线 3D 人偶自己摆姿势并截图；基础模型免费，更多需付费。使用前请看原站条款。",
+    "en": "Pose a 3D mannequin online and capture it; basic models free, more are paid. Check the site's terms.",
+    "ja": "オンラインで3D人形にポーズを付けて保存。基本モデル無料、その他有料。利用規約を確認してください。",
+    "ko": "온라인 3D 마네킹으로 포즈를 잡아 캡처. 기본 모델 무료, 나머지는 유료. 사이트 약관을 확인하세요."
+   }
+  },
+  {
+   "id": "polyhaven-hdri",
+   "kind": "scene",
+   "url": "https://polyhaven.com/hdris",
+   "enabled": true,
+   "name": {
+    "zh": "Poly Haven 360° 全景场景",
+    "en": "Poly Haven 360° panoramas",
+    "ja": "Poly Haven 360°パノラマ",
+    "ko": "Poly Haven 360° 파노라마"
+   },
+   "note": {
+    "zh": "CC0 可商用。平台已收录一部分并切成多角度；原站有更多。",
+    "en": "CC0, commercial use OK. Some are already in the library as multi-angle views; more on the site.",
+    "ja": "CC0・商用可。一部はライブラリに多角度で収録済み。",
+    "ko": "CC0, 상업적 사용 가능. 일부는 다각도로 이미 수록됨."
+   }
+  }
+ ]
+}
