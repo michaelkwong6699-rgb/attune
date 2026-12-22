@@ -3,7 +3,7 @@ import { LinkedAccounts, useOauthNotice } from './Human.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, post, put, del, useT, useSession, useLoad, useErr, toast, Switch, Field, Modal, Icon, fmtTime, fmtNum, copy, Disclaimer, checkRefs, RefQuota, RefMedia, REF_ACCEPT, MAX_REFS, isVideoFile } from '../lib.jsx';
-import { LANGS } from '../i18n/dict.js';
+import { LANGS } from '../i18n/langs.js';
 import Stage from '../Stage.jsx';
 import { PosePanel, PosePicker } from './Pose.jsx';
 import { InstallCard } from '../Pwa.jsx';
