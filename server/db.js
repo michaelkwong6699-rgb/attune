@@ -251,17 +251,28 @@ function addCredits(userId, delta, reason, ref = '', idem = null) {
 // Charge credits only if the balance covers it. Check and write happen in one synchronous step (node:sqlite is
 // synchronous and Node runs one request at a time between awaits), so parallel requests cannot both spend the same credits.
 // Call it BEFORE any await (upstream call); refund with addCredits(user, cost, 'refund', ref, 'refund:' + idem) if the work fails.
+// Goes through module.exports, so a build that swaps balance/addCredits (e.g. an outside ledger) charges and refunds there too.
 function spend(userId, cost, reason, ref, idem) {
   cost = Math.round(Number(cost) || 0);
   if (cost <= 0) return true;
-  if (balance(userId) < cost) { const e = new Error('insufficient_credits'); e.code = 402; throw e; }
-  return addCredits(userId, -cost, reason, ref, idem);
+  const m = module.exports;
+  if (m.balance(userId) < cost) { const e = new Error('insufficient_credits'); e.code = 402; throw e; }
+  return m.addCredits(userId, -cost, reason, ref, idem);
 }
 
 // Give back what was charged under this idempotency key: nothing if it was never charged, never more than once.
 function refundPaid(idem) {
   const paid = get('SELECT user_id, delta, ref FROM ledger WHERE idem=? AND delta<0', idem);
-  return paid ? addCredits(paid.user_id, -paid.delta, 'refund', paid.ref, 'refund:' + idem) : false;
+  return paid ? module.exports.addCredits(paid.user_id, -paid.delta, 'refund', paid.ref, 'refund:' + idem) : false;
+}
+// Failed work of the last day that was charged but never given back (the refund itself failed): try again.
+function retryRefunds(table, prefix) {
+  const time = table === 'jobs' ? 'finished_at' : 'created_at';
+  const due = all(`SELECT '${prefix}'||x.id idem FROM ${table} x WHERE x.status='failed' AND x.${time}>?
+    AND EXISTS (SELECT 1 FROM ledger WHERE idem='${prefix}'||x.id AND delta<0)
+    AND NOT EXISTS (SELECT 1 FROM ledger WHERE idem='refund:${prefix}'||x.id)`, now() - 24 * 3600000);
+  for (const d of due) refundPaid(d.idem);
+  return due.length;
 }
 
-module.exports = { db, all, get, run, now, J, setting, settingNum, balance, addCredits, spend, refundPaid, rate, seedFile, DATA_DIR, PRICING, CARD_DENOMS, resolutions, pickResolution };
+module.exports = { db, all, get, run, now, J, setting, settingNum, balance, addCredits, spend, refundPaid, retryRefunds, rate, seedFile, DATA_DIR, PRICING, CARD_DENOMS, resolutions, pickResolution };

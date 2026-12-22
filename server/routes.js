@@ -4,7 +4,7 @@ const multer = require('multer');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { all, get, run, now, J, setting, settingNum, balance, addCredits, spend, refundPaid, rate, DATA_DIR, resolutions, pickResolution } = require('./db');
+const { all, get, run, now, J, setting, settingNum, balance, addCredits, spend, refundPaid, retryRefunds, rate, DATA_DIR, resolutions, pickResolution } = require('./db');
 const { createUser, checkPass, hashPass, hasPass, newSession, dropSession, setSession, tokHash, requireUser, userFromReq, readToken, audit } = require('./auth');
 const OA = require('./oauth');
 const ingest = require('./engine/ingest');
@@ -216,6 +216,7 @@ const cleanTag = (t) => String(t || 'idle').toLowerCase().trim().replace(/[^\p{L
 const late = (x) => now() - (x.created_at || 0) > 60 * 60000;
 const failClip = (id) => { if (run("UPDATE clips SET status='failed' WHERE id=? AND status IN ('submitting','generating')", id).changes) refundPaid('clip:' + id); };
 JB.poll('clips', async () => {
+  retryRefunds('clips', 'clip:');
   for (const c of all("SELECT id FROM clips WHERE status='submitting' AND created_at<?", now() - 10 * 60000)) failClip(c.id); // the server stopped while submitting
   await JB.each(all("SELECT * FROM clips WHERE status='generating'"), async (c) => {
     try {
@@ -436,6 +437,7 @@ function failJob(id, error) { // refunds whatever was charged for the job, once
   if (run("UPDATE jobs SET status='failed', error=?, finished_at=? WHERE id=? AND status IN ('queued','running')", String(error || 'timeout').slice(0, 300), now(), id).changes) refundPaid('job:' + id);
 }
 JB.poll('jobs', async () => {
+  retryRefunds('jobs', 'job:');
   for (const j of all("SELECT id FROM jobs WHERE status='queued' AND created_at<?", now() - 10 * 60000)) failJob(j.id, 'interrupted'); // submit never finished (e.g. restart)
   await JB.each(all("SELECT * FROM jobs WHERE status='running' AND kind NOT LIKE 'lora_%'"), async (j) => { // LoRA jobs: server/lora.js
     let s = { status: 'generating' };

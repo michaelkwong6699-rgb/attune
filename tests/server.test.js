@@ -92,6 +92,19 @@ test('a clip cut off by a restart while submitting is refunded', async () => {
   assert.equal(db.get('SELECT status FROM clips WHERE id=?', id).status, 'failed');
 });
 
+test('a refund that could not be written goes through the replaceable ledger and is retried until it lands, once', async () => {
+  const u = user(100), real = db.addCredits; let failures = 0;
+  db.addCredits = (id, delta, reason, ...rest) => { if (reason === 'refund' && failures < 3) { failures++; return false; } return real(id, delta, reason, ...rest); }; // the outside ledger is down for a while
+  try {
+    paidJob(u, 'queued', 11 * MIN);
+    assert.equal(db.balance(u.id), 50);
+    assert.ok(await until(() => db.balance(u.id) === 100), `balance ${db.balance(u.id)}`);
+    assert.equal(failures, 3);
+    await sleep(400);
+    assert.equal(db.balance(u.id), 100);
+  } finally { db.addCredits = real; }
+});
+
 test('a paid job cut off while queued is refunded; an unpaid one gets nothing', async () => {
   const u = user(100), a = paidJob(u, 'queued', 20 * MIN), b = paidJob(u, 'queued', 20 * MIN, 50, false);
   await until(() => db.balance(u.id) === 100);
@@ -206,14 +219,15 @@ test('going live again after a server restart does not charge the same minute tw
   dropRoom(room.id);
 });
 
-test('a missing build file is a 404, never the HTML page', async () => {
+const unbuilt = !fs.existsSync(path.join(ROOT, 'web/dist/index.html')) && 'the web app is not built (npm run build)';
+test('a missing build file is a 404, never the HTML page', { skip: unbuilt }, async () => {
   const r = await fetch(base + '/assets/index-old.js');
   assert.equal(r.status, 404);
   assert.doesNotMatch(r.headers.get('content-type'), /html/);
   for (const bad of ['/assets/..%2f..%2f..%2fserver%2findex.js', '/..%2f..%2fserver/db.js']) assert.doesNotMatch(await (await fetch(base + bad)).text(), /require\(/);
 });
 
-test('build files are compressed and cached for good', async () => {
+test('build files are compressed and cached for good', { skip: unbuilt }, async () => {
   const html = await (await fetch(base + '/')).text();
   const js = html.match(/\/assets\/[^"]+\.js/)[0];
   const r = await fetch(base + js, { headers: { 'Accept-Encoding': 'gzip' } });
